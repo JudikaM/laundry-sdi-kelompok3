@@ -27,9 +27,9 @@ jobs:
     name: Rollback ${{ inputs.environment }}
     runs-on: [self-hosted, laundry-deploy]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -42,7 +42,7 @@ jobs:
 
       - name: Simpan hasil rollback
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rollback-${{ inputs.environment }}-${{ github.run_id }}
           path: deploy-result.json
