@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Daftar Order{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Daftar order</h1>
+  <a class="button" href="/orders/new">+ Buat order</a>
+</div>
+
+{% if created %}<div class="alert alert-ok">Order #{{ created }} tersimpan.</div>{% endif %}
+{% if updated %}<div class="alert alert-ok">Status order #{{ updated }} diperbarui.</div>{% endif %}
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+{% if orders %}
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Pelanggan</th><th>Layanan</th><th class="num">Berat</th>
+        <th class="num">Total</th><th>Status</th><th>Dibuat</th><th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr{% if order.id == created or order.id == updated %} class="highlight"{% endif %}>
+        <td>{{ order.id }}</td>
+        <td>{{ order.nama_pelanggan }}</td>
+        <td>{{ order.layanan_nama }}</td>
+        <td class="num">{{ order.berat_kg | kg }}</td>
+        <td class="num">{{ order.total_harga | rupiah }}</td>
+        <td><span class="status status-{{ order.status }}">{{ order.status }}</span></td>
+        <td>{{ order.created_at | wib }}</td>
+        <td>
+          {% set target = next_status(order.status) %}
+          {% if target %}
+          <form method="post" action="/orders/{{ order.id }}/status" class="inline">
+            <input type="hidden" name="status" value="{{ target }}">
+            <button type="submit" class="small">{{ 'Proses' if target == 'diproses' else 'Selesai' }}</button>
+          </form>
+          {% else %}
+          <span class="muted">-</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted">Menampilkan {{ orders | length }} order terbaru (maksimal 100).</p>
+{% else %}
+<div class="card empty">Belum ada order. <a href="/orders/new">Buat order pertama</a>.</div>
+{% endif %}
+{% endblock %}

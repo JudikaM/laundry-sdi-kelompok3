@@ -1,0 +1,189 @@
+# Rilis: tes -> build image -> publish ke GHCR (tag versi + commit, digest dicatat)
+# -> scan + SBOM -> deploy otomatis ke staging di runner self-hosted + smoke test.
+#
+# Dipicu oleh tag v*.*.* (rilis resmi), atau manual (workflow_dispatch) untuk uji pipeline,
+# termasuk drill "pipeline gagal" dari branch uji.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      deploy_staging:
+        description: Deploy ke staging setelah image dibuat
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Gerbang tes
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build dan publish image
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.vars.outputs.image }}
+      version: ${{ steps.vars.outputs.version }}
+      digest: ${{ steps.push.outputs.digest }}
+      image_ref: ${{ steps.vars.outputs.image }}@${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tentukan versi dan nama image
+        id: vars
+        shell: bash
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME tidak sama dengan isi file VERSION ($version)"
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "image=ghcr.io/${GITHUB_REPOSITORY,,}"
+            echo "short_sha=${GITHUB_SHA::7}"
+            echo "build_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag dan label image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.vars.outputs.image }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha,prefix=sha-,format=short
+          labels: |
+            org.opencontainers.image.title=laundry-app
+            org.opencontainers.image.version=${{ steps.vars.outputs.version }}
+
+      - name: Build dan push
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          provenance: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            APP_VERSION=${{ steps.vars.outputs.version }}
+            GIT_COMMIT=${{ github.sha }}
+            BUILD_TIME=${{ steps.vars.outputs.build_time }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Catat manifest rilis
+        shell: bash
+        env:
+          VERSION: ${{ steps.vars.outputs.version }}
+          IMAGE: ${{ steps.vars.outputs.image }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          BUILD_TIME: ${{ steps.vars.outputs.build_time }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p evidence
+          jq -n --arg version "$VERSION" --arg commit "$GITHUB_SHA" --arg image "$IMAGE" \
+            --arg digest "$DIGEST" --arg tags "$TAGS" --arg built "$BUILD_TIME" --arg run "$RUN_URL" \
+            '{version: $version, commit: $commit, image: $image, digest: $digest,
+              image_ref: ($image + "@" + $digest),
+              tags: ($tags | split("\n") | map(select(length > 0))),
+              build_time: $built, workflow_run: $run}' > evidence/release-manifest.json
+          cat evidence/release-manifest.json
+          {
+            echo "### Image rilis"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Versi | \`$VERSION\` |"
+            echo "| Commit | \`$GITHUB_SHA\` |"
+            echo "| Image | \`$IMAGE@$DIGEST\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Scan kerentanan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.vars.outputs.image }}@${{ steps.push.outputs.digest }}
+          format: table
+          output: evidence/trivy-scan.txt
+          severity: CRITICAL,HIGH,MEDIUM
+          exit-code: "0"
+
+      - name: SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          scan-type: image
+          image-ref: ${{ steps.vars.outputs.image }}@${{ steps.push.outputs.digest }}
+          format: cyclonedx
+          output: evidence/sbom.cdx.json
+
+      - name: Simpan bukti rilis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-evidence-${{ steps.vars.outputs.version }}-${{ steps.vars.outputs.short_sha }}
+          path: evidence/
+
+  deploy-staging:
+    name: Deploy ke staging
+    needs: build
+    if: github.event_name == 'push' || inputs.deploy_staging
+    runs-on: [self-hosted, laundry-deploy]
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy, smoke test, rollback otomatis bila gagal
+        env:
+          OPS_IMAGE: ${{ needs.build.outputs.image_ref }}
+        run: python scripts/ops.py deploy staging --expect-commit ${{ github.sha }} --expect-version ${{ needs.build.outputs.version }} --result-file deploy-result.json
+
+      - name: Simpan hasil deploy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-staging-${{ github.run_id }}
+          path: deploy-result.json
+          if-no-files-found: ignore

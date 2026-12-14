@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoring · {{ env_label }} · Laundry</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="env-{{ settings.app_env }}">
+  <header class="topbar">
+    <span class="brand">Monitoring<span>Laundry Kelompok 3</span></span>
+    <nav></nav>
+    <span class="env-badge">{{ env_label }}</span>
+  </header>
+  <main>
+    <section class="status-hero" id="hero" data-status="LOADING">
+      <div class="status-word" id="status-word">Memuat...</div>
+      <div id="status-note"></div>
+    </section>
+
+    <section class="stats">
+      <div class="card stat"><div class="stat-label">Request valid</div><div class="stat-value" id="k-valid">-</div><div class="stat-sub" id="k-total"></div></div>
+      <div class="card stat"><div class="stat-label">Error 5xx</div><div class="stat-value" id="k-5xx">-</div><div class="stat-sub" id="k-4xx"></div></div>
+      <div class="card stat"><div class="stat-label">Success rate</div><div class="stat-value" id="k-success">-</div><div class="stat-sub">(valid - 5xx) / valid</div></div>
+      <div class="card stat"><div class="stat-label">P95 latency</div><div class="stat-value" id="k-p95">-</div><div class="stat-sub" id="k-p50"></div></div>
+    </section>
+
+    <section class="card">
+      <h2>Aturan alert</h2>
+      <table>
+        <thead><tr><th>Aturan</th><th>Status</th><th class="num">Nilai</th><th class="num">Ambang</th><th>Sejak</th></tr></thead>
+        <tbody id="alerts"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Per route (window)</h2>
+      <table>
+        <thead><tr><th>Route</th><th class="num">Request</th><th class="num">4xx</th><th class="num">5xx</th><th class="num">P95</th></tr></thead>
+        <tbody id="routes"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Error 5xx terbaru</h2>
+      <table>
+        <thead><tr><th>Waktu</th><th>Route</th><th class="num">Status</th><th>Request ID (cari di log)</th></tr></thead>
+        <tbody id="errors"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Definisi metrik</h2>
+      <dl id="defs"></dl>
+    </section>
+
+    <p class="muted" id="updated"></p>
+  </main>
+
+  <script>
+    const TOKEN = {{ token | tojson }};
+    const LABEL = {
+      OK: "OK",
+      FIRING: "ALERT AKTIF",
+      INSUFFICIENT_DATA: "DATA TIDAK CUKUP",
+      STALE: "DATA BASI (STALE)",
+    };
+    const pct = (v) => (v === null || v === undefined ? "-" : (v * 100).toFixed(1) + "%");
+    const ms = (v) => (v === null || v === undefined ? "-" : v.toFixed(1) + " ms");
+    const byId = (id) => document.getElementById(id);
+
+    function cell(row, text, className) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      if (className) td.className = className;
+      row.appendChild(td);
+      return td;
+    }
+
+    function fill(id, rows, columns, build) {
+      const body = byId(id);
+      body.replaceChildren();
+      if (!rows.length) {
+        const tr = document.createElement("tr");
+        cell(tr, "Belum ada data", "muted").colSpan = columns;
+        body.appendChild(tr);
+        return;
+      }
+      for (const item of rows) {
+        const tr = document.createElement("tr");
+        build(tr, item);
+        body.appendChild(tr);
+      }
+    }
+
+    function note(m) {
+      const t = m.thresholds;
+      switch (m.status) {
+        case "OK": return "Semua aturan alert di bawah ambang.";
+        case "FIRING": return "Ada aturan yang melewati ambang. Cari request ID di tabel error pada log aplikasi.";
+        case "INSUFFICIENT_DATA": return `Request valid di window kurang dari ${t.min_samples}, alert belum dinilai.`;
+        case "STALE": return `Tidak ada request bisnis dalam ${t.stale_after_seconds} detik terakhir.`;
+        default: return "";
+      }
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch("/metrics", { headers: { "X-Ops-Token": TOKEN }, cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status + " dari /metrics");
+        const m = await res.json();
+        const w = m.window;
+        byId("hero").dataset.status = m.status;
+        byId("status-word").textContent = LABEL[m.status] || m.status;
+        byId("status-note").textContent = note(m) + (m.fault_mode ? ` Fault simulasi aktif: ${m.fault_mode}.` : "");
+        byId("k-valid").textContent = w.valid_requests;
+        byId("k-total").textContent = `${w.requests_total} total, window ${m.window_seconds} detik`;
+        byId("k-5xx").textContent = w.server_errors_5xx;
+        byId("k-4xx").textContent = `4xx input (terpisah): ${w.client_errors_4xx}`;
+        byId("k-success").textContent = pct(w.success_rate);
+        byId("k-p95").textContent = ms(w.p95_ms);
+        byId("k-p50").textContent = `P50 ${ms(w.p50_ms)} · ${w.throughput_rps} req/detik`;
+
+        fill("alerts", m.alerts, 5, (tr, a) => {
+          cell(tr, a.rule);
+          cell(tr, LABEL[a.state] || a.state, "state state-" + a.state);
+          cell(tr, a.rule === "HIGH_ERROR_RATE" ? pct(a.value) : ms(a.value), "num");
+          cell(tr, a.rule === "HIGH_ERROR_RATE" ? pct(a.threshold) : ms(a.threshold), "num");
+          cell(tr, a.since || "-");
+        });
+        fill("routes", m.routes, 5, (tr, r) => {
+          cell(tr, r.route);
+          cell(tr, r.requests, "num");
+          cell(tr, r.client_errors_4xx, "num");
+          cell(tr, r.server_errors_5xx, "num");
+          cell(tr, ms(r.p95_ms), "num");
+        });
+        fill("errors", m.recent_errors, 4, (tr, e) => {
+          cell(tr, e.time);
+          cell(tr, `${e.method} ${e.route}`);
+          cell(tr, e.status, "num");
+          cell(tr, e.request_id).classList.add("mono");
+        });
+
+        const defs = byId("defs");
+        defs.replaceChildren();
+        for (const [key, value] of Object.entries(m.definitions)) {
+          const dt = document.createElement("dt");
+          dt.textContent = key;
+          const dd = document.createElement("dd");
+          dd.textContent = value;
+          defs.append(dt, dd);
+        }
+        byId("updated").textContent = `Diperbarui ${m.generated_at} · data terakhir ${m.last_request_at || "-"} · refresh tiap 3 detik`;
+      } catch (err) {
+        byId("hero").dataset.status = "STALE";
+        byId("status-word").textContent = "Gagal memuat metrik";
+        byId("status-note").textContent = String(err);
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

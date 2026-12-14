@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Ringkasan{% endblock %}
+{% block content %}
+<h1>Ringkasan order</h1>
+<div class="stats">
+  {% for item in summary.per_status %}
+  <div class="card stat">
+    <div class="stat-label"><span class="status status-{{ item.status }}">{{ item.status }}</span></div>
+    <div class="stat-value">{{ item.jumlah }}</div>
+    <div class="stat-sub">{{ item.berat_kg | kg }} · {{ item.total_harga | rupiah }}</div>
+  </div>
+  {% endfor %}
+  <div class="card stat">
+    <div class="stat-label">Total order</div>
+    <div class="stat-value">{{ summary.total_order }}</div>
+    <div class="stat-sub">{{ summary.total_berat_kg | kg }} · {{ summary.total_harga | rupiah }}</div>
+  </div>
+</div>
+<p class="muted">Jumlah order per status, beserta total berat dan nilai order di status tersebut.</p>
+{% endblock %}

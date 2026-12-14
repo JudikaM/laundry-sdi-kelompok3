@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+test-results.xml
+
+# Data lokal: database dan backup tidak masuk git
+data/
+backups/
+*.db
+*.db-wal
+*.db-shm
+
+# Konfigurasi asli dan secret: hanya *.env.example yang boleh di-commit
+.env
+*.env
+!*.env.example
+
+# Dokumen tugas dari dosen (bukan bagian repositori)
+Final_Project_SDI_6_Kelompok.pdf
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

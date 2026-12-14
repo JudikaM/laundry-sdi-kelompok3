@@ -1,0 +1,12 @@
+# Dependensi untuk tes dan pemeriksaan kode (dipakai CI), tidak masuk image.
+-r requirements.txt
+colorama==0.4.6 ; platform_system == "Windows"
+httpcore2==2.18.1
+httpx2==2.18.1
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+ruff==0.17.7
+truststore==0.10.5

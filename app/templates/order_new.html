@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Buat Order{% endblock %}
+{% block content %}
+<h1>Buat order baru</h1>
+
+{% if errors %}
+<div class="alert alert-error" role="alert">
+  <strong>Order belum tersimpan.</strong>
+  <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{# novalidate: validasi dilakukan server agar aturan input bisa didemokan dari browser #}
+<form method="post" action="/orders" class="card form" novalidate>
+  <label for="nama_pelanggan">Nama pelanggan</label>
+  <input id="nama_pelanggan" name="nama_pelanggan" maxlength="100" autocomplete="off"
+         value="{{ form.nama_pelanggan or '' }}">
+
+  <label for="layanan_kode">Layanan</label>
+  <select id="layanan_kode" name="layanan_kode">
+    <option value="">Pilih layanan</option>
+    {% for item in layanan %}
+    <option value="{{ item.kode }}"{% if form.layanan_kode == item.kode %} selected{% endif %}>
+      {{ item.nama }} ({{ item.harga_per_kg | rupiah }}/kg)
+    </option>
+    {% endfor %}
+  </select>
+
+  <label for="berat_kg">Berat (kg)</label>
+  <input id="berat_kg" name="berat_kg" inputmode="decimal" placeholder="mis. 2,5"
+         value="{{ form.berat_kg or '' }}">
+  <p class="hint">Lebih dari 0 sampai 50 kg, maksimal 1 angka di belakang koma. Total harga dihitung oleh server.</p>
+
+  <button type="submit">Simpan order</button>
+</form>
+{% endblock %}

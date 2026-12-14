@@ -1,0 +1,56 @@
+# Promosi ke production demo. Persetujuan manual = menjalankan workflow ini dan mengetik
+# PROMOTE. Sesudah itu semua langkah otomatis: image dengan DIGEST YANG SAMA dengan yang
+# lolos smoke test di staging di-deploy ke production demo, diuji, dan di-rollback bila gagal.
+name: Promote ke production demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: "Digest yang dipromosikan (sha256:...). Kosongkan = yang sedang berjalan di staging."
+        required: false
+        default: ""
+      konfirmasi:
+        description: "Ketik PROMOTE untuk menyetujui rilis ke production demo"
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promosikan image dari staging
+    runs-on: [self-hosted, laundry-deploy]
+    steps:
+      - name: Cek persetujuan
+        if: inputs.konfirmasi != 'PROMOTE'
+        run: |
+          echo "Persetujuan tidak valid: ketik PROMOTE untuk melanjutkan."
+          exit 1
+
+      - uses: actions/checkout@v5
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy image yang sama, smoke test, rollback otomatis bila gagal
+        env:
+          OPS_DIGEST: ${{ inputs.digest }}
+          OPS_APPROVED_BY: ${{ github.actor }}
+        run: python scripts/ops.py promote --from staging --to production --result-file deploy-result.json
+
+      - name: Simpan hasil deploy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-production-${{ github.run_id }}
+          path: deploy-result.json
+          if-no-files-found: ignore

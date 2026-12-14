@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card{% if simulasi %} card-fault{% endif %}">
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <p class="muted">Sebutkan request ID <code>{{ request_id() }}</code> saat melapor.</p>
+  <p><a href="/orders">Kembali ke daftar order</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+# Satu file Compose untuk semua environment. Yang membedakan environment:
+#   -p <project>    laundry-staging / laundry-production / laundry-drill
+#                   -> nama container, network, dan volume data terpisah per environment
+#   --env-file      state/<env>/compose.env yang ditulis scripts/ops.py:
+#                   APP_IMAGE (selalu image@sha256:...), APP_ENV_FILE, HOST_PORT, HOST_BIND
+#   APP_ENV_FILE    konfigurasi + secret server per environment (di luar git)
+#
+# Jangan jalankan `docker compose down -v`: opsi -v menghapus volume data.
+services:
+  app:
+    image: ${APP_IMAGE:?APP_IMAGE wajib diisi (image@sha256:...)}
+    env_file:
+      - ${APP_ENV_FILE:?APP_ENV_FILE wajib diisi}
+    environment:
+      APP_IMAGE: ${APP_IMAGE}
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${HOST_PORT:?HOST_PORT wajib diisi}:8000"
+    volumes:
+      - data:/data
+      - backups:/backups
+    restart: unless-stopped
+    stop_grace_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  data:
+  backups:

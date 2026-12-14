@@ -1,0 +1,49 @@
+# Rollback manual dari GitHub: kembali ke deployment baik terakhir (image dan konfigurasi),
+# lalu smoke test ulang. Restart image yang sama tidak dihitung sebagai rollback.
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment yang di-rollback
+        type: choice
+        options: [staging, production]
+      tujuan:
+        description: "Opsional: versi (1.0.0), digest, atau #id deployment. Kosongkan = deployment baik terakhir."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Rollback ${{ inputs.environment }}
+    runs-on: [self-hosted, laundry-deploy]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Rollback dan smoke test
+        env:
+          OPS_ROLLBACK_TO: ${{ inputs.tujuan }}
+        run: python scripts/ops.py rollback ${{ inputs.environment }} --result-file deploy-result.json
+
+      - name: Simpan hasil rollback
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollback-${{ inputs.environment }}-${{ github.run_id }}
+          path: deploy-result.json
+          if-no-files-found: ignore

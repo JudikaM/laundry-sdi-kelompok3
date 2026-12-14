@@ -1,0 +1,5 @@
+# Akhir baris LF di semua OS agar file konfigurasi dan skrip identik di Windows dan Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary

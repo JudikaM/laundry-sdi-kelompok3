@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Laundry Kelompok 3</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="env-{{ settings.app_env }}">
+  {% if settings.fault_mode %}
+  <div class="fault-banner">SIMULASI GANGGUAN AKTIF ({{ settings.fault_mode }}): fault terkontrol untuk drill, hanya di {{ settings.app_env }}</div>
+  {% endif %}
+  <header class="topbar">
+    <a class="brand" href="/orders">Laundry<span>Kelompok 3</span></a>
+    <nav>
+      <a href="/orders/new"{% if active == 'new' %} class="active"{% endif %}>Buat Order</a>
+      <a href="/orders"{% if active == 'orders' %} class="active"{% endif %}>Daftar Order</a>
+      <a href="/summary"{% if active == 'summary' %} class="active"{% endif %}>Ringkasan</a>
+    </nav>
+    <span class="env-badge">{{ env_label }}</span>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <span>v{{ settings.app_version }}</span>
+    <span>commit {{ settings.git_commit[:7] }}</span>
+    <span>request {{ request_id() }}</span>
+  </footer>
+</body>
+</html>
