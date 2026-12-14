@@ -93,6 +93,9 @@ jobs:
             BUILD_TIME=${{ steps.vars.outputs.build_time }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+        env:
+          # Artefak "build record" (.dockerbuild) bukan zip dan membuat `gh run download` gagal.
+          DOCKER_BUILD_RECORD_UPLOAD: "false"
 
       - name: Catat manifest rilis
         shell: bash
