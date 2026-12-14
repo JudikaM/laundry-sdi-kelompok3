@@ -50,8 +50,8 @@ def get_order(conn: sqlite3.Connection, order_id: int) -> dict:
     return order
 
 
-def list_orders(conn: sqlite3.Connection) -> list[dict]:
-    return repo.list_recent_orders(conn, RECENT_LIMIT)
+def list_orders(conn: sqlite3.Connection, status: str | None = None) -> list[dict]:
+    return repo.list_recent_orders(conn, RECENT_LIMIT, status)
 
 
 def change_status(conn: sqlite3.Connection, order_id: int, target: str) -> dict:

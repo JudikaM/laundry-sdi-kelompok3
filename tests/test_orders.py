@@ -133,6 +133,25 @@ def test_ringkasan_tanpa_order_semua_nol(client):
     assert summary["total_order"] == 0
 
 
+# ------------------------------------------------------------------ v1.1.0: filter status
+def test_api_daftar_order_bisa_difilter_per_status(client):
+    ids = [create_order(client).json()["id"] for _ in range(3)]
+    change_status(client, ids[0], "diproses")
+    change_status(client, ids[1], "diproses")
+    change_status(client, ids[1], "selesai")
+
+    diproses = client.get("/api/orders", params={"status": "diproses"}).json()
+    diterima = client.get("/api/orders", params={"status": "diterima"}).json()
+
+    assert [order["id"] for order in diproses] == [ids[0]]
+    assert [order["id"] for order in diterima] == [ids[2]]
+    assert len(client.get("/api/orders").json()) == 3
+
+
+def test_api_filter_status_tidak_dikenal_422(client):
+    assert client.get("/api/orders", params={"status": "hilang"}).status_code == 422
+
+
 def test_index_status_hanya_tambahan_skema(settings, client):
     conn = sqlite3.connect(settings.database_path)
     try:

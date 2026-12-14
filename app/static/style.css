@@ -74,6 +74,16 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tr.highlight td { background: #fff7e0; }
 form.inline { margin: 0; }
 
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip {
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+  color: var(--text); text-decoration: none; font-size: 14px;
+}
+.chip span { margin-left: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip:hover { border-color: var(--brand); }
+.chip.active { background: var(--text); border-color: var(--text); color: #fff; }
+.chip.active span { color: #c9cfdb; }
+
 .status { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .status-diterima { background: #e8eefc; color: #1f4fbf; }
 .status-diproses { background: #fff1dc; color: var(--warn); }

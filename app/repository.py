@@ -53,9 +53,17 @@ def get_order(conn: sqlite3.Connection, order_id: int) -> dict | None:
     return dict(row) if row else None
 
 
-def list_recent_orders(conn: sqlite3.Connection, limit: int) -> list[dict]:
-    with span("db.list_recent_orders"):
-        rows = conn.execute(ORDER_SELECT + " ORDER BY o.id DESC LIMIT ?", (limit,)).fetchall()
+def list_recent_orders(
+    conn: sqlite3.Connection, limit: int, status: str | None = None
+) -> list[dict]:
+    """Order terbaru, bisa difilter per status (memakai index status + id)."""
+    with span("db.list_recent_orders", filter=status or "semua"):
+        if status is None:
+            rows = conn.execute(ORDER_SELECT + " ORDER BY o.id DESC LIMIT ?", (limit,)).fetchall()
+        else:
+            rows = conn.execute(
+                ORDER_SELECT + " WHERE o.status = ? ORDER BY o.id DESC LIMIT ?", (status, limit)
+            ).fetchall()
     return [dict(row) for row in rows]
 
 

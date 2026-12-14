@@ -10,6 +10,13 @@
 {% if updated %}<div class="alert alert-ok">Status order #{{ updated }} diperbarui.</div>{% endif %}
 {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
 
+<div class="filters" role="navigation" aria-label="Filter status">
+  <a href="/orders" class="chip{% if not status_filter %} active{% endif %}">Semua <span>{{ summary.total_order }}</span></a>
+  {% for item in summary.per_status %}
+  <a href="/orders?status={{ item.status }}" class="chip{% if status_filter == item.status %} active{% endif %}">{{ item.status | capitalize }} <span>{{ item.jumlah }}</span></a>
+  {% endfor %}
+</div>
+
 {% if orders %}
 <div class="card table-wrap">
   <table>
@@ -34,6 +41,7 @@
           {% if target %}
           <form method="post" action="/orders/{{ order.id }}/status" class="inline">
             <input type="hidden" name="status" value="{{ target }}">
+            <input type="hidden" name="filter_status" value="{{ status_filter or '' }}">
             <button type="submit" class="small">{{ 'Proses' if target == 'diproses' else 'Selesai' }}</button>
           </form>
           {% else %}
@@ -45,7 +53,9 @@
     </tbody>
   </table>
 </div>
-<p class="muted">Menampilkan {{ orders | length }} order terbaru (maksimal 100).</p>
+<p class="muted">Menampilkan {{ orders | length }} order terbaru{% if status_filter %} berstatus {{ status_filter }}{% endif %} (maksimal 100).</p>
+{% elif status_filter %}
+<div class="card empty">Belum ada order berstatus {{ status_filter }}. <a href="/orders">Lihat semua order</a>.</div>
 {% else %}
 <div class="card empty">Belum ada order. <a href="/orders/new">Buat order pertama</a>.</div>
 {% endif %}
