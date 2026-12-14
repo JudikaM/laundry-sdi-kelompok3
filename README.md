@@ -55,7 +55,7 @@ Detail dan penjelasan ada di [docs/arsitektur.md](docs/arsitektur.md).
 ### 1. Jalankan tes dan aplikasi secara lokal (tanpa Docker)
 
 ```powershell
-git clone <url-repo> laundry && cd laundry
+git clone https://github.com/JudikaM/laundry-sdi-kelompok3.git laundry && cd laundry
 python -m venv .venv
 .\.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -r requirements-dev.txt
@@ -109,6 +109,21 @@ Konfigurasi asli tidak pernah masuk git. Template-nya ada di [deploy/env/](deplo
 
 Smoke test ([scripts/smoke_test.py](scripts/smoke_test.py)) memeriksa `/health`, `/ready`,
 `/version` (versi, commit, dan image harus cocok), lalu satu transaksi: buat order, baca, ubah status.
+
+### Runner self-hosted
+
+Job deploy berjalan di laptop kelompok lewat runner self-hosted berlabel `laundry-deploy`, yang
+terpasang di `%USERPROFILE%\actions-runner-laundry`. Runner harus menyala saat rilis, promosi,
+atau rollback lewat GitHub; tanpa runner, job deploy hanya menunggu di antrean.
+
+```powershell
+cd $env:USERPROFILE\actions-runner-laundry
+.\run.cmd      # biarkan jendela ini terbuka; berhenti dengan Ctrl+C
+```
+
+Runner sengaja dijalankan sebagai user yang sedang login (bukan Windows service) karena butuh
+akses ke Docker Desktop dan Python milik user tersebut. Repositori dibuat private karena runner
+self-hosted di repo public bisa dipakai pull request dari fork untuk menjalankan kode di laptop.
 
 ## Endpoint
 

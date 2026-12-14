@@ -3,17 +3,31 @@
 Dokumen tugas meminta artefak yang belum diuji diberi label **rencana**, dan setiap klaim
 deployment, rollback, atau restore punya bukti sebelum dan sesudah.
 
-## Sudah diuji secara lokal (15 Desember 2026, laptop Judika, Docker Desktop)
+## Pipeline rilis v1.0.0 (sudah berjalan, 15 Desember 2026)
 
-Uji ini memakai image yang dibangun lokal, bukan image dari pipeline, sehingga belum dihitung
-sebagai bukti penilaian. Tujuannya memastikan skrip bekerja sebelum pipeline dipasang.
+Repositori private: https://github.com/JudikaM/laundry-sdi-kelompok3
+
+| Tahap | Bukti |
+|---|---|
+| CI pada push (ruff + 57 tes) | [run 49415900410](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49415900410) |
+| Release dari tag `v1.0.0` (commit `bbd0e4a`) | [run 49416943964](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49416943964): gerbang tes 11 s, build + push 53 s, deploy staging 31 s |
+| Image di GHCR | `ghcr.io/judikam/laundry-sdi-kelompok3@sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1`, tag `1.0.0` dan `sha-bbd0e4a`, ukuran sekitar 204 MB |
+| Scan Trivy | Dependensi aplikasi: 0 temuan. Base image Debian: 145 (MEDIUM 89, HIGH 56, CRITICAL 0). Interpreter Python base image: 7 (MEDIUM 2, HIGH 5, CRITICAL 0). |
+| SBOM | CycloneDX 1.6, 124 komponen (artefak `release-evidence-1.0.0-bbd0e4a`) |
+| Deploy staging (runner self-hosted `JUDIKA-laundry`) | Smoke test lolos, siap 1,05 s, downtime Recreate 1300 ms |
+| Promote ke production demo (ketik `PROMOTE`) | [run 49417327105](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49417327105): digest yang sama dengan staging, smoke test lolos |
+
+Uji coba pipeline sebelum tag: [run 49416337834](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49416337834)
+(workflow_dispatch dari `main`, image `sha-ced95ce`).
+
+## Skrip operasional (diuji lokal, 15 Desember 2026)
+
+Uji ini memakai image yang dibangun lokal dan project Compose terpisah (`laundryverify-*`) yang
+sudah dihapus. Tujuannya memastikan skrip bekerja; bukti penilaian tetap harus diambil ulang
+dengan image dari pipeline.
 
 | Hal | Hasil uji lokal |
 |---|---|
-| Tes otomatis (`pytest`) | 57 tes lolos; `ruff check` dan `ruff format --check` bersih |
-| Build image | Sekitar 25 detik, ukuran sekitar 204 MB, user non-root `app` |
-| Deploy staging + smoke test | Lolos, siap dalam sekitar 1 detik |
-| Promote ke production | Image ID sama di staging dan production; port dan volume terpisah |
 | Rollback versi (1.0.1 ke 1.0.0) | Lolos; downtime Recreate terukur sekitar 1,2 sampai 1,3 detik |
 | Rilis konfigurasi buruk (`FAULT_MODE=order_503`) | Smoke test gagal, lalu rollback otomatis ke konfigurasi baik |
 | Fault di production | Ditolak oleh skrip dan oleh aplikasi |
@@ -39,9 +53,8 @@ Eksperimen resmi (baseline v1.0.0 vs v1.1.0 dari image pipeline) belum dijalanka
 
 ## Rencana (belum diuji)
 
-- Repositori GitHub, workflow CI/Release/Promote/Rollback, push ke GHCR, scan Trivy, dan SBOM.
-- Runner self-hosted di laptop dan deploy otomatis dari pipeline.
-- Rilis resmi v1.0.0 dan v1.1.0 (filter status + ringkasan `GROUP BY` dan index).
+- Rilis v1.1.0 (filter status + ringkasan `GROUP BY` dan index) lewat pipeline.
 - Empat drill dengan image dari pipeline, beserta bukti dan postmortem.
 - Eksperimen kinerja resmi dan laporan biaya.
 - Runbook rilis, rollback, backup/restore, troubleshooting; laporan maksimal 6 halaman; rekaman cadangan.
+- Akses dosen ke repositori private (undang sebagai collaborator).
