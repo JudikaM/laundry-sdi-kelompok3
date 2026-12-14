@@ -59,9 +59,13 @@ def list_recent_orders(conn: sqlite3.Connection, limit: int) -> list[dict]:
     return [dict(row) for row in rows]
 
 
-def list_all_orders(conn: sqlite3.Connection) -> list[dict]:
-    with span("db.list_all_orders"):
-        rows = conn.execute(ORDER_SELECT + " ORDER BY o.id").fetchall()
+def summary_by_status(conn: sqlite3.Connection) -> list[dict]:
+    """Ringkasan dihitung di dalam SQLite; Python hanya menerima satu baris per status."""
+    with span("db.summary_by_status"):
+        rows = conn.execute(
+            "SELECT status, COUNT(*) AS jumlah, COALESCE(SUM(berat_kg), 0) AS berat_kg, "
+            "COALESCE(SUM(total_harga), 0) AS total_harga FROM orders GROUP BY status"
+        ).fetchall()
     return [dict(row) for row in rows]
 
 
