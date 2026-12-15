@@ -1,0 +1,20 @@
+[
+    {
+        "conclusion":  "failure",
+        "createdAt":  "2026-12-15T01:48:17Z",
+        "databaseId":  49441377103,
+        "event":  "workflow_dispatch",
+        "status":  "completed",
+        "url":  "https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49441377103",
+        "workflowName":  "Release"
+    },
+    {
+        "conclusion":  "failure",
+        "createdAt":  "2026-12-15T01:48:14Z",
+        "databaseId":  49441369416,
+        "event":  "push",
+        "status":  "completed",
+        "url":  "https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49441369416",
+        "workflowName":  "CI"
+    }
+]

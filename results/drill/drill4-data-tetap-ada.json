@@ -1,0 +1,40 @@
+{
+  "drill": "data-tetap-ada",
+  "env": "staging",
+  "ok": true,
+  "volume": "laundry-staging_data",
+  "order": {
+    "id": 73,
+    "nama_pelanggan": "UJI-PERSISTEN 2026-12-15T02:00:51+00:00",
+    "layanan_kode": "CS",
+    "layanan_nama": "Cuci Setrika",
+    "harga_per_kg": 8000,
+    "berat_kg": 2.0,
+    "total_harga": 16000,
+    "status": "diterima",
+    "created_at": "2026-12-15T02:00:51+00:00",
+    "updated_at": "2026-12-15T02:00:51+00:00"
+  },
+  "timeline": [
+    {
+      "time": "2026-12-15T02:00:51+00:00",
+      "step": "record dibuat",
+      "order_id": 73,
+      "request_id": "702c729291f448ab878d651a46cb435b"
+    },
+    {
+      "time": "2026-12-15T02:00:54+00:00",
+      "step": "container dibuat ulang tanpa menghapus volume",
+      "container_lama": "17a0fcdf372f",
+      "container_baru": "93b7f9857fd6",
+      "siap_detik": 1.56
+    },
+    {
+      "time": "2026-12-15T02:00:54+00:00",
+      "step": "record dibaca ulang",
+      "status": 200,
+      "ok": true,
+      "request_id": "df6d30730fa4446eb7b48315bcab49da"
+    }
+  ]
+}

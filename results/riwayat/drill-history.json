@@ -1,0 +1,78 @@
+[
+  {
+    "id": 1,
+    "time": "2026-12-15T01:50:54+00:00",
+    "action": "deploy",
+    "env": "drill",
+    "image_ref": "ghcr.io/judikam/laundry-sdi-kelompok3@sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+    "image_id": "sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+    "repo_digest": "sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+    "version": "1.0.0",
+    "commit": "bbd0e4afb5331a6fa30864ee3e1fa3d9045d594f",
+    "image_size_mb": 203.6,
+    "config_snapshot": "C:/Users/NBN0C/.laundry-deploy/state/drill/configs/20261215T015053387145Z.env",
+    "config_sha256": "c5383ca150f42b2e40c91fb430f6dadb797fd4008b717b72fa0152bded4a4327",
+    "config_overrides": [],
+    "result": "ok",
+    "error": null,
+    "ready_seconds": 1.57,
+    "downtime_ms": null,
+    "duration_seconds": 2.33,
+    "smoke": {
+      "ok": true,
+      "failed_step": null,
+      "order_id": 21,
+      "request_ids": [
+        "603a6e84a9904d4cb2b7c0bfb8eb796f",
+        "fbe9f0953bb44f87be51e611856cca3c",
+        "016fea4fcd5c40ebbfc2902fa682f49a",
+        "e633645571d64928a2ad6e914179adca",
+        "1da28fec17d246979df153f04870de5a",
+        "fa25b5f8554548ad9ef66e4ba94f7660",
+        "f97b9327eb8a41f485dbc1bfd2ee2b4b"
+      ]
+    },
+    "previous_id": null,
+    "source": null,
+    "approved_by": null,
+    "note": null
+  },
+  {
+    "id": 2,
+    "time": "2026-12-15T01:58:12+00:00",
+    "action": "deploy",
+    "env": "drill",
+    "image_ref": "ghcr.io/judikam/laundry-sdi-kelompok3@sha256:2d2788a28f25c33c030dfb63db4c43c3b3e18c009d9d14f1cf61c05ceed3b32a",
+    "image_id": "sha256:2d2788a28f25c33c030dfb63db4c43c3b3e18c009d9d14f1cf61c05ceed3b32a",
+    "repo_digest": "sha256:2d2788a28f25c33c030dfb63db4c43c3b3e18c009d9d14f1cf61c05ceed3b32a",
+    "version": "1.1.0",
+    "commit": "e1a42e235c7a4bd84ede8b022124b9dcb5050657",
+    "image_size_mb": 203.6,
+    "config_snapshot": "C:/Users/NBN0C/.laundry-deploy/state/drill/configs/20261215T015812235042Z.env",
+    "config_sha256": "c5383ca150f42b2e40c91fb430f6dadb797fd4008b717b72fa0152bded4a4327",
+    "config_overrides": [],
+    "result": "ok",
+    "error": null,
+    "ready_seconds": 1.54,
+    "downtime_ms": 2192,
+    "duration_seconds": 3.34,
+    "smoke": {
+      "ok": true,
+      "failed_step": null,
+      "order_id": 5001,
+      "request_ids": [
+        "f68c6c76d22544efa28138fa4cc2d3e2",
+        "dab4949b256a481c8daa5625709c71c5",
+        "81432417ccee452d91ed323068596acf",
+        "bbc4febc67f14e3b85f8ea55e195a444",
+        "f7fca2784c76484ebac2978a23f1de07",
+        "f415eb75a3584a52880244752fb77f7e",
+        "baf3850de2874f94b911861c8a0f6f23"
+      ]
+    },
+    "previous_id": 1,
+    "source": null,
+    "approved_by": null,
+    "note": null
+  }
+]

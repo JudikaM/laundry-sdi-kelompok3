@@ -1,0 +1,41 @@
+{
+  "id": 5,
+  "time": "2026-12-15T02:00:00+00:00",
+  "action": "rollback",
+  "env": "staging",
+  "image_ref": "ghcr.io/judikam/laundry-sdi-kelompok3@sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+  "image_id": "sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+  "repo_digest": "sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+  "version": "1.0.0",
+  "commit": "bbd0e4afb5331a6fa30864ee3e1fa3d9045d594f",
+  "image_size_mb": 203.6,
+  "config_snapshot": "C:/Users/NBN0C/.laundry-deploy/state/staging/configs/20261214T231408395709Z.env",
+  "config_sha256": "691cd63ff07937fc8c36a49f97b47ef9574cb782e2bdff441d61a6d8418d4368",
+  "config_overrides": [],
+  "result": "ok",
+  "error": null,
+  "ready_seconds": 1.56,
+  "downtime_ms": 2041,
+  "duration_seconds": 3.22,
+  "smoke": {
+    "ok": true,
+    "failed_step": null,
+    "order_id": 42,
+    "request_ids": [
+      "099eb5b9cf004be2bae0b8cbf4481c7e",
+      "6263f20eb3a54b398f731d884a2fc395",
+      "f61063d050c44cec8b7d2b8b0192cb57",
+      "b6d5da28e9124b86bd97d0824182630f",
+      "bb224dfb18d345e0a4b535fc1c95d2b8",
+      "86ea0999e1b5492da3da312eb4634880",
+      "9e3c85d76c8b45879c91d94acfd9b757"
+    ]
+  },
+  "previous_id": 4,
+  "source": {
+    "env": "staging",
+    "deployment_id": 2
+  },
+  "approved_by": null,
+  "note": "rollback dari #4 ke isi #2"
+}
