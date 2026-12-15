@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "time": "2026-12-14T23:15:11+00:00",
+    "action": "promote",
+    "env": "production",
+    "image_ref": "ghcr.io/judikam/laundry-sdi-kelompok3@sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+    "image_id": "sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+    "repo_digest": "sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+    "version": "1.0.0",
+    "commit": "bbd0e4afb5331a6fa30864ee3e1fa3d9045d594f",
+    "image_size_mb": 203.6,
+    "config_snapshot": "C:/Users/NBN0C/.laundry-deploy/state/production/configs/20261214T231510352501Z.env",
+    "config_sha256": "f6b0a565bf0f26d0fd04932b232048114edb3b1599a9f8fedac106c228e4fb6a",
+    "config_overrides": [],
+    "result": "ok",
+    "error": null,
+    "ready_seconds": 1.06,
+    "downtime_ms": null,
+    "duration_seconds": 1.57,
+    "smoke": {
+      "ok": true,
+      "failed_step": null,
+      "order_id": 9,
+      "request_ids": [
+        "01ee4806420747b9873943ee6e8e3eca",
+        "c1f8f074c72044fcbdf262c6adf9b445",
+        "774ec94d800446ccaf8e3873a7428210",
+        "2caaed6df5a347efa5a8129c528bf3b1",
+        "8ef1e1219b99431c80cd83d4c8a8fa94",
+        "d05268d48257426a81d02405aedeca5b",
+        "23cdaaa289894b7686210c76950ef658"
+      ]
+    },
+    "previous_id": null,
+    "source": {
+      "env": "staging",
+      "deployment_id": 2,
+      "image_id": "sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1"
+    },
+    "approved_by": "JudikaM",
+    "note": null
+  }
+]

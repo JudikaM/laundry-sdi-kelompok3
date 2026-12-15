@@ -1,0 +1,26 @@
+[
+    {
+        "name":  "Gerbang tes / Lint dan tes",
+        "status":  "completed",
+        "conclusion":  "failure",
+        "started_at":  "2026-12-15T01:48:20Z",
+        "completed_at":  "2026-12-15T01:48:35Z",
+        "html_url":  "https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49441377103/job/152191397604"
+    },
+    {
+        "name":  "Build dan publish image",
+        "status":  "completed",
+        "conclusion":  "skipped",
+        "started_at":  "2026-12-15T01:48:36Z",
+        "completed_at":  "2026-12-15T01:48:36Z",
+        "html_url":  "https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49441377103/job/152191536696"
+    },
+    {
+        "name":  "Deploy ke staging",
+        "status":  "completed",
+        "conclusion":  "skipped",
+        "started_at":  "2026-12-15T01:48:36Z",
+        "completed_at":  "2026-12-15T01:48:36Z",
+        "html_url":  "https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49441377103/job/152191538379"
+    }
+]

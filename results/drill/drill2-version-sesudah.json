@@ -1,0 +1,10 @@
+{
+    "service":  "laundry-app",
+    "version":  "1.0.0",
+    "commit":  "bbd0e4afb5331a6fa30864ee3e1fa3d9045d594f",
+    "build_time":  "2026-12-14T23:13:03Z",
+    "image":  "ghcr.io/judikam/laundry-sdi-kelompok3@sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1",
+    "env":  "staging",
+    "fault_mode":  null,
+    "started_at":  "2026-12-15T02:00:03+00:00"
+}

@@ -1,0 +1,67 @@
+{
+  "drill": "pemulihan-data",
+  "env": "drill",
+  "ok": true,
+  "record": {
+    "id": 4901,
+    "nama_pelanggan": "Andi 35",
+    "layanan_kode": "CS",
+    "layanan_nama": "Cuci Setrika",
+    "harga_per_kg": 8000,
+    "berat_kg": 8.3,
+    "total_harga": 66400,
+    "status": "diproses",
+    "created_at": "2026-12-24T20:40:00+00:00",
+    "updated_at": "2026-12-24T20:40:00+00:00"
+  },
+  "backup": {
+    "file": "/backups/laundry-drill-20261215T015831Z-sebelum-drill.db",
+    "sha256": "b5bc45d3fbe2ae92ca77e8df457e41193afbe54b3a2cbe4de4a532c9a24f1aaf",
+    "orders": 5000
+  },
+  "restore": {
+    "action": "restore",
+    "restored_from": "/backups/laundry-drill-20261215T015831Z-sebelum-drill.db",
+    "backup_sha256": "b5bc45d3fbe2ae92ca77e8df457e41193afbe54b3a2cbe4de4a532c9a24f1aaf",
+    "safety_backup": "/backups/laundry-drill-20261215T015834Z-pre-restore.db",
+    "after": {
+      "integrity": "ok",
+      "orders": 5000,
+      "layanan": 3,
+      "max_order_id": 5000
+    },
+    "duration_seconds": 4.46
+  },
+  "timeline": [
+    {
+      "time": "2026-12-15T01:58:31+00:00",
+      "step": "backup dibuat",
+      "file": "laundry-drill-20261215T015831Z-sebelum-drill.db",
+      "orders": 5000
+    },
+    {
+      "time": "2026-12-15T01:58:32+00:00",
+      "step": "satu record dihapus (simulasi kehilangan data)",
+      "order_id": 4901
+    },
+    {
+      "time": "2026-12-15T01:58:32+00:00",
+      "step": "kehilangan terdeteksi",
+      "status": 404
+    },
+    {
+      "time": "2026-12-15T01:58:37+00:00",
+      "step": "restore selesai",
+      "orders": 5000,
+      "duration_seconds": 4.46
+    },
+    {
+      "time": "2026-12-15T01:58:37+00:00",
+      "step": "verifikasi: record kembali dan transaksi bisa dibaca",
+      "status": 200,
+      "sama": true,
+      "summary_status": 200,
+      "request_id": "68472261601b4d5c8d9e7991acc14d3e"
+    }
+  ]
+}

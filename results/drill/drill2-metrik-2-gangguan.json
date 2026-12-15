@@ -1,0 +1,146 @@
+{
+    "generated_at":  "2026-12-15T01:59:29+00:00",
+    "status":  "FIRING",
+    "fault_mode":  "order_503",
+    "window_seconds":  300,
+    "window":  {
+                   "requests_total":  42,
+                   "client_errors_4xx":  0,
+                   "valid_requests":  42,
+                   "server_errors_5xx":  41,
+                   "success_rate":  0.0238,
+                   "error_rate":  0.9762,
+                   "p50_ms":  6.493,
+                   "p95_ms":  8.864,
+                   "throughput_rps":  5.192
+               },
+    "thresholds":  {
+                       "min_samples":  10,
+                       "error_rate":  0.05,
+                       "p95_ms":  500.0,
+                       "stale_after_seconds":  120
+                   },
+    "alerts":  [
+                   {
+                       "rule":  "HIGH_ERROR_RATE",
+                       "description":  "error 5xx / request valid",
+                       "state":  "FIRING",
+                       "value":  0.9762,
+                       "threshold":  0.05,
+                       "since":  "2026-12-15T01:59:26+00:00"
+                   },
+                   {
+                       "rule":  "HIGH_LATENCY_P95",
+                       "description":  "P95 latency request valid (ms)",
+                       "state":  "OK",
+                       "value":  8.864,
+                       "threshold":  500.0,
+                       "since":  "2026-12-15T01:59:26+00:00"
+                   }
+               ],
+    "routes":  [
+                   {
+                       "route":  "GET /api/layanan",
+                       "requests":  1,
+                       "client_errors_4xx":  0,
+                       "server_errors_5xx":  0,
+                       "p95_ms":  3.537
+                   },
+                   {
+                       "route":  "POST /api/orders",
+                       "requests":  41,
+                       "client_errors_4xx":  0,
+                       "server_errors_5xx":  41,
+                       "p95_ms":  8.864
+                   }
+               ],
+    "recent_errors":  [
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "febf5827005f4ad3837012f93ef467dd"
+                          },
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "8a5cff8fcd4c41688c2976b074b6810c"
+                          },
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "ff47bad439e14764ada6cbb550d53627"
+                          },
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "11fd99a014244e8f93aecdc0df7f63c0"
+                          },
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "0e2c511b82e946509bed04a30ba639fa"
+                          },
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "32a9d82f31af4419a11a62863e0cdbe5"
+                          },
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "504363f7eda04efb8338c5570642e83f"
+                          },
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "330622a35da74a0a92d05745123c5495"
+                          },
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "d4eba9c632244a5cb92a76870668f9f8"
+                          },
+                          {
+                              "time":  "2026-12-15T01:59:22+00:00",
+                              "method":  "POST",
+                              "route":  "/api/orders",
+                              "status":  503,
+                              "request_id":  "2109e29531564e25900bb23568a8376d"
+                          }
+                      ],
+    "last_request_at":  "2026-12-15T01:59:22+00:00",
+    "started_at":  "2026-12-15T01:59:21+00:00",
+    "lifetime":  {
+                     "requests":  42,
+                     "server_errors_5xx":  41
+                 },
+    "definitions":  {
+                        "window":  "sliding window 300 detik terakhir, disimpan di memori proses (mulai dari nol lagi saat container diganti)",
+                        "cakupan":  "hanya route bisnis; /health, /ready, /version, /metrics, /dashboard, /docs, dan /static tidak dihitung",
+                        "request_valid":  "request bisnis selain 4xx. 4xx = kesalahan input klien, dipisah dari gangguan layanan",
+                        "success_rate":  "(request valid - 5xx) / request valid",
+                        "error_rate":  "5xx / request valid (denominator = request valid)",
+                        "p95":  "nearest-rank: urutkan durasi request valid, ambil elemen ke-ceil(0.95 x n); durasi diukur di server dari request masuk sampai respons selesai",
+                        "alert":  "HIGH_ERROR_RATE bila error_rate \u003e 5%; HIGH_LATENCY_P95 bila P95 \u003e 500 ms; keduanya hanya dinilai bila request valid \u003e= 10",
+                        "insufficient_data":  "request valid di window kurang dari 10",
+                        "stale":  "tidak ada request bisnis dalam 120 detik terakhir"
+                    }
+}
