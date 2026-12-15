@@ -10,6 +10,28 @@ Urutan mengikuti dokumen tugas. Rekaman cadangan 5-7 menit memakai urutan yang s
 - [ ] Tab browser siap: repo GitHub (Actions, PR #1), staging :8081, production :8080, dashboard
       staging (`python scripts/ops.py dashboard staging`).
 - [ ] File bukti drill dan eksperimen terbuka: `docs/drill.md`, `docs/eksperimen-kinerja.md`.
+- [ ] Clone lokal ada di branch `main` dan sudah `git pull` (tag dibuat dari sini).
+
+## Hasil latihan (15 Desember 2026)
+
+Latihan memakai pipeline yang sama, tetapi dipicu dari branch `fitur/v1.1.0` (tanpa merge dan
+tanpa tag, supaya tag `v1.1.0` tetap tersedia untuk demo). Setelah itu kedua environment
+dikembalikan ke v1.0.0 lewat workflow Rollback.
+
+| Langkah | Waktu terukur |
+|---|---|
+| Release: tes + build + push + deploy staging | 2 menit 1 detik (run 49472560299) |
+| Promote ke production | 1 menit 34 detik (run 49472823897); job-nya 27 detik, sisanya persiapan job di runner |
+| Cek versi, data, dan filter di production | beberapa detik |
+| `ops.py drill-restore drill` | 4 detik |
+| Rollback production ke 1.0.0 lewat workflow | 45 detik |
+
+Temuan:
+- Production naik ke v1.1.0 dengan digest yang sama dengan staging (`8367b8b0f17c`). Order yang
+  dibuat sebelum rilis tetap ada, dan filter status bekerja.
+- Order yang sama juga tetap ada setelah rollback ke v1.0.0 (skema hanya menambah index).
+- Saat menunggu Release (sekitar 2 menit), isi waktu dengan menjelaskan alur pipeline di tab Actions.
+  Promote bisa butuh 30-90 detik karena persiapan job di runner laptop bervariasi.
 
 ## 1. Commit, pipeline, digest, versi (sekitar 2 menit)
 
