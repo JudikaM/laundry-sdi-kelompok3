@@ -6,7 +6,7 @@ Mulai dari gejala, cek penyebab yang paling mungkin, lalu lakukan tindakannya.
 |---|---|---|
 | Job "Deploy ke staging", Promote, atau Rollback tertahan di "Queued" | GitHub > Settings > Actions > Runners: `JUDIKA-laundry` offline | Nyalakan `%USERPROFILE%\actions-runner-laundry\run.cmd` dan biarkan terbuka |
 | Job deploy gagal: `docker` tidak ditemukan atau tidak terhubung | Docker Desktop mati | Nyalakan Docker Desktop, tunggu sampai "Engine running", jalankan ulang job |
-| `docker pull` ditolak (`denied`/`unauthorized`) saat deploy manual | Image private di GHCR | Deploy lewat workflow (punya token), atau pakai image yang sudah ada di laptop |
+| `docker pull` ditolak (`denied`/`unauthorized`) saat deploy manual | Package image di GHCR masih private (terpisah dari visibilitas repo) | Deploy lewat workflow (punya token), atau pakai image yang sudah ada di laptop |
 | Deploy gagal, container berstatus "restarting" | `python scripts/ops.py logs staging --tail 50` mencari `config_error` | Perbaiki `~/.laundry-deploy/<env>.env` (mis. `APP_ENV` tidak cocok, `OPS_TOKEN` masih placeholder, `FAULT_MODE` di production). Deploy gagal sudah otomatis di-rollback |
 | Deploy gagal: port sudah dipakai | `Get-NetTCPConnection -LocalPort 8080 -State Listen` | Hentikan proses yang memakai port, atau ubah `HOST_PORT` di file env lalu deploy ulang |
 | Smoke test gagal di langkah `version` | `/version` menunjukkan image atau commit lain | Container lama masih jalan atau deploy belum selesai; cek `python scripts/ops.py status`, deploy ulang |

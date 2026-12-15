@@ -5,7 +5,7 @@ deployment, rollback, atau restore punya bukti sebelum dan sesudah.
 
 ## Pipeline rilis v1.0.0 (sudah berjalan, 15 Desember 2026)
 
-Repositori private: https://github.com/JudikaM/laundry-sdi-kelompok3
+Repositori publik: https://github.com/JudikaM/laundry-sdi-kelompok3
 
 | Tahap | Bukti |
 |---|---|
@@ -99,4 +99,4 @@ eksperimen di atas).
 
 - Rilis resmi v1.1.0 lewat pipeline saat demo (PR #1 sudah siap).
 - Laporan final (isi bagian [ISI] di kerangka), screenshot dashboard, rekaman cadangan 5-7 menit.
-- Akses dosen ke repositori private (undang sebagai collaborator).
+- Repositori sudah publik, jadi dosen tidak perlu diundang untuk membaca.

@@ -3,8 +3,7 @@
 **Pencatatan Laundry: Rilis, Pemantauan, dan Pemulihan yang Dapat Diulang**
 
 Kelompok 3: Judika Marpaung (**[ISI NIM]**), Paulus Firal Ohoiwutun (**[ISI NIM]**)
-Repositori: https://github.com/JudikaM/laundry-sdi-kelompok3 (private; dosen diberi akses sebagai
-collaborator **[ISI: username dosen]**)
+Repositori: https://github.com/JudikaM/laundry-sdi-kelompok3 (publik)
 Tag rilis: `v1.0.0`, `v1.1.0` **[ISI setelah demo]** · Commit final: **[ISI]**
 
 > Draf. Bagian bertanda **[ISI]** dilengkapi anggota sebelum dikumpulkan. Semua angka berasal
@@ -44,7 +43,7 @@ yang sama, masing-masing dengan project Compose, port, volume data, dan secret s
 | FastAPI + HTML server-side + SQLite dalam satu service | Diizinkan dokumen tugas; satu backend ringan dengan satu penyimpanan persisten |
 | Image dibangun sekali, dipromosikan berdasarkan digest | Production menjalankan artefak yang sama persis dengan yang lolos staging, tanpa build ulang |
 | Runner self-hosted | Environment berada di laptop yang tidak bisa dijangkau runner cloud |
-| Repositori private | Runner self-hosted di repo public bisa dipakai pull request dari fork untuk menjalankan kode di laptop |
+| Repositori publik dengan persetujuan wajib untuk workflow PR dari kontributor luar | Runner self-hosted bisa dipakai pull request dari fork untuk menjalankan kode di laptop; workflow semacam itu baru jalan setelah disetujui pemilik |
 | Strategi Recreate | Paling sederhana untuk satu container dengan SQLite; downtime diukur otomatis, tanpa klaim zero downtime |
 | Konfigurasi dan secret di `~/.laundry-deploy`, salinan per deploy | Secret tidak masuk git; rollback bisa mengembalikan image **dan** konfigurasi yang diketahui baik |
 | Uvicorn satu worker | Metrik disimpan di memori proses; SQLite paling aman dengan satu proses penulis |

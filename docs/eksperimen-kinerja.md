@@ -82,7 +82,7 @@ Data mentah: [results/kinerja/](../results/kinerja/). Tabel perbandingan dibuat 
 | Waktu deploy ke staging (job runner self-hosted) | 31 detik (v1.0.0), 51 detik (v1.1.0) |
 | Ukuran image | Sekitar 204 MB (203,6 MB, sama untuk kedua versi; perbaikan tidak mengubah image) |
 | Penyimpanan data | Database 5000 order = 580 KB; satu file backup juga 580 KB |
-| GitHub Actions | 15 run sampai seluruh drill selesai: 18 menit tertagih di runner GitHub (dari kuota gratis 2.000 menit per bulan untuk repo private); 3,2 menit di runner self-hosted (gratis) |
+| GitHub Actions | 15 run sampai seluruh drill selesai: 18 menit tertagih di runner GitHub (saat itu repo masih private, kuota gratis 2.000 menit per bulan; sejak repo publik, runner GitHub gratis tanpa batas menit); 3,2 menit di runner self-hosted (gratis) |
 | Biaya tunai aktual | **Rp0.** Tidak ada sewa server: semua environment berjalan di laptop kelompok, dan repo, Actions, serta GHCR masih dalam kuota gratis GitHub. |
 
 Kebutuhan perangkat: laptop dengan Docker Desktop. Tiap container aplikasi memakai di bawah

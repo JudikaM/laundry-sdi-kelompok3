@@ -13,7 +13,7 @@
 - Mata kuliah Software Deployment and Implementation, Kelompok 3
 - Judika Marpaung (**[ISI NIM]**), Paulus Firal Ohoiwutun (**[ISI NIM]**). NIM hanya ditulis di
   dokumen laporan yang dikumpulkan, tidak di repo.
-- Repositori: https://github.com/JudikaM/laundry-sdi-kelompok3 (private, dosen diberi akses **[ISI: username dosen]**)
+- Repositori: https://github.com/JudikaM/laundry-sdi-kelompok3 (publik)
 - Tag rilis: `v1.0.0`, `v1.1.0` **[ISI setelah demo]**; commit final **[ISI]**
 
 ## 1. Ringkasan dan pemetaan RPS (0,5 halaman)
@@ -34,7 +34,7 @@ dan pemulihan.
 - Diagram dari `docs/arsitektur.md` (GitHub -> GHCR -> runner self-hosted -> staging/production/drill).
 - Tabel keputusan + alasan (ambil 6-8 baris terpenting dari `docs/arsitektur.md`):
   FastAPI + SQLite satu service; image dibangun sekali dan dipromosikan per digest; runner
-  self-hosted karena environment di laptop; repo private demi keamanan runner; strategi
+  self-hosted karena environment di laptop; repo publik dengan persetujuan wajib untuk workflow PR dari kontributor luar demi keamanan runner; strategi
   Recreate dengan downtime terukur; konfigurasi dan secret di luar git; uvicorn 1 worker.
 - Keamanan: non-root uid 10001, `cap_drop: ALL`, port hanya `127.0.0.1`, token ops per
   environment, Trivy (dependensi aplikasi 0 temuan; base image 145 + 7, tidak ada CRITICAL), SBOM
