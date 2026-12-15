@@ -10,6 +10,7 @@ jawab menjelaskan, menguji, dan mengubah hasilnya. Catatan ini diperbarui setiap
 | 2026-12-15 | Claude Code (model Claude Opus 5.5) | Eksperimen kinerja resmi, empat drill dan pengumpulan buktinya, postmortem drill gangguan, pengukuran CPU benchmark dari cgroup, serta dokumen `eksperimen-kinerja.md`, `drill.md`, dan `status.md`. | _isi nama anggota yang memeriksa_ |
 | 2026-12-15 | Claude Code (model Claude Opus 5.5) | Runbook (rilis, rollback, backup/restore, troubleshooting), skrip demo, dan kerangka laporan. |
 | 2026-12-15 | Claude Code (model Claude Opus 5.5) | Draf laporan `docs/laporan/laporan.md` dari bukti di repositori. Bagian bertanda [ISI] (CPMK, NIM, kontribusi, hasil v1.1.0, screenshot) diisi anggota. | _isi nama anggota yang memeriksa_ |
+| 2026-12-15 | Copilot SDK in VS Code | Audit kelengkapan README; panduan awal pipeline/runner GitHub dan instruksi backup, restore, serta benchmark. | _belum diperiksa anggota_ |
 
 ## Yang tetap dikerjakan dan dipahami anggota
 
