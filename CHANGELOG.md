@@ -20,6 +20,8 @@ Versi mengikuti tag git `vX.Y.Z`; image di GHCR diberi tag yang sama dan `sha-<c
     salah.
   - Ringkasan menampilkan porsi tiap status.
   - Waktu di dashboard tampil dalam WIB.
+  - Halaman gangguan 503 menyimpan isian form dan menyediakan tombol "Coba simpan lagi".
+  - Halaman 401 dashboard menjelaskan cara mendapatkan URL bertoken.
   - Target sentuh di HP minimal 44 px, fokus keyboard terlihat jelas, dan ada dukungan
     *reduced motion*.
 

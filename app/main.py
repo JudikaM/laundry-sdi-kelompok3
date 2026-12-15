@@ -206,10 +206,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
     def dashboard(request: Request):
         if not check_ops_token(request, settings.ops_token):
-            return HTMLResponse(
-                "<h1>401</h1><p>Buka dengan <code>/dashboard?token=OPS_TOKEN</code>.</p>",
-                status_code=401,
-            )
+            context = {
+                "title": "Butuh token monitoring",
+                "message": "Dashboard dan /metrics hanya bisa dibuka dengan OPS_TOKEN milik "
+                "environment ini. Token tidak ada di URL atau tidak cocok.",
+                "kode": 401,
+            }
+            # Perintah ops.py hanya ada untuk environment server (staging/production/drill).
+            if settings.app_env in ("staging", "production", "drill"):
+                context["hint"] = "Cetak URL lengkap dari laptop kelompok, lalu buka hasilnya:"
+                context["hint_code"] = f"python scripts/ops.py dashboard {settings.app_env}"
+            return render(request, "error.html", context, status_code=401)
         return templates.TemplateResponse(
             request, "dashboard.html", {"token": request.query_params.get("token", "")}
         )
@@ -300,7 +307,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             context["field_errors"] = {"layanan_kode": str(exc)}
             return render(request, "order_new.html", context, status_code=422, active="new")
         except SimulatedFaultError as exc:
-            context = {"title": "Layanan sedang terganggu", "message": str(exc), "simulasi": True}
+            # Isian pengguna disimpan supaya bisa dikirim ulang tanpa mengetik lagi.
+            nama_layanan = {item["kode"]: item["nama"] for item in context["layanan"]}
+            context = {
+                "retry_layanan": nama_layanan.get(layanan_kode, layanan_kode),
+                "title": "Order belum tersimpan",
+                "message": str(exc),
+                "hint": "Isian kamu masih tersimpan di halaman ini. Coba simpan lagi setelah "
+                "gangguan selesai.",
+                "simulasi": True,
+                "kode": 503,
+                "retry_form": form,
+            }
             return render(request, "error.html", context, status_code=503)
         return RedirectResponse(f"/orders?created={order['id']}", status_code=303)
 

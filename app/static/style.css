@@ -97,10 +97,10 @@ button, .button {
 button:hover, .button:hover { background: var(--brand-hover); }
 button:active, .button:active { transform: translateY(1px); }
 button:disabled { background: var(--line-strong); color: var(--muted); cursor: not-allowed; }
-button.secondary {
+button.secondary, .button.secondary {
   background: var(--surface); color: var(--brand); border-color: var(--line-strong);
 }
-button.secondary:hover { background: var(--brand-tint); border-color: var(--brand); }
+button.secondary:hover, .button.secondary:hover { background: var(--brand-tint); border-color: var(--brand); }
 button.small { min-height: 34px; padding: 0 12px; font-size: 14px; }
 
 /* ---------------------------------------------------------------- form */
@@ -228,6 +228,24 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margi
 dt { font-weight: 600; }
 dd { margin: 0; color: var(--muted); }
 
+/* ---------------------------------------------------------------- halaman error */
+.error-panel { max-width: 640px; margin: 16px auto; padding: 32px; }
+.error-panel h1 { margin-bottom: 8px; }
+.error-message { margin: 0 0 12px; font-size: 17px; }
+.error-hint { margin: 0 0 8px; color: var(--muted); }
+.code-block {
+  display: block; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2);
+  border: 1px solid var(--line); color: var(--text); overflow-x: auto; white-space: nowrap;
+}
+.retry-summary {
+  grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 16px 0 20px; padding: 14px 16px;
+  border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--line); font-size: 15px;
+}
+.retry-summary dd { color: var(--text); }
+.error-panel .form-actions { margin-top: 8px; }
+.error-meta { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.error-meta code { overflow-wrap: anywhere; }
+
 /* ---------------------------------------------------------------- layar kecil */
 @media (max-width: 720px) {
   .topbar { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 10px 16px; }
@@ -237,6 +255,9 @@ dd { margin: 0; color: var(--muted); }
   h1 { font-size: 22px; }
   .card { padding: 20px 16px; }
   button, .button, .chip { min-height: 44px; }
+  .error-panel { padding: 24px 16px; margin: 0; }
+  .error-panel .form-actions > * { flex: 1 1 100%; }
+  .error-panel .form-actions button { width: 100%; }
 
   /* tabel order menjadi kartu: status dan aksi selalu terlihat tanpa geser */
   .orders-table, .orders-table tbody, .orders-table tr, .orders-table td { display: block; }

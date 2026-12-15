@@ -96,3 +96,37 @@ def test_ubah_status_kembali_ke_filter_yang_sama(client):
 
     assert response.status_code == 303
     assert response.headers["location"] == f"/orders?updated={order_id}&status=diterima"
+
+
+# ------------------------------------------------------------------ halaman error
+def test_gangguan_503_menyimpan_isian_untuk_dikirim_ulang(make_client):
+    client = make_client(app_env="staging", fault_mode="order_503", ops_token="rahasia-staging")
+
+    page = client.post(
+        "/orders", data={"nama_pelanggan": "Citra", "layanan_kode": "CS", "berat_kg": "2,5"}
+    )
+
+    assert page.status_code == 503
+    assert "Order belum tersimpan" in page.text
+    assert "Coba simpan lagi" in page.text
+    assert 'name="nama_pelanggan" value="Citra"' in page.text
+    assert 'name="berat_kg" value="2.5"' in page.text
+    assert "2,5 kg" in page.text
+    assert "Cuci Setrika" in page.text
+
+
+def test_dashboard_tanpa_token_menjelaskan_cara_membuka(make_client):
+    staging = make_client(app_env="staging", ops_token="rahasia-staging")
+    page = staging.get("/dashboard")
+
+    assert page.status_code == 401
+    assert "Butuh token monitoring" in page.text
+    assert "python scripts/ops.py dashboard staging" in page.text
+    assert "rahasia-staging" not in page.text
+
+
+def test_dashboard_tanpa_token_di_lokal_tanpa_perintah_ops(client):
+    page = client.get("/dashboard")
+
+    assert page.status_code == 401
+    assert "scripts/ops.py" not in page.text
