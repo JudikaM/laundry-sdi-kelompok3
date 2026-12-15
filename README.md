@@ -55,10 +55,13 @@ Detail dan penjelasan ada di [docs/arsitektur.md](docs/arsitektur.md).
 ### 1. Jalankan tes dan aplikasi secara lokal (tanpa Docker)
 
 ```powershell
-git clone https://github.com/JudikaM/laundry-sdi-kelompok3.git laundry && cd laundry
+git clone https://github.com/JudikaM/laundry-sdi-kelompok3.git laundry
+Set-Location laundry
 python -m venv .venv
-.\.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1       # Linux/macOS: source .venv/bin/activate
 pip install -r requirements-dev.txt
+ruff check .
+ruff format --check .
 pytest -q                         # tes bisnis + operasional
 uvicorn app.main:create_app --factory --reload
 ```
@@ -125,6 +128,35 @@ Runner sengaja dijalankan sebagai user yang sedang login (bukan Windows service)
 akses ke Docker Desktop dan Python milik user tersebut. Repositori dibuat private karena runner
 self-hosted di repo public bisa dipakai pull request dari fork untuk menjalankan kode di laptop.
 
+### Menyiapkan pipeline GitHub
+
+1. Pastikan repository tetap **private**, Actions diizinkan, dan workflow di
+   `.github/workflows/` tidak dinonaktifkan. Workflow memakai `GITHUB_TOKEN` bawaan dengan
+   permission yang ditentukan di masing-masing workflow; tidak perlu menambahkan token GHCR
+   sebagai secret.
+2. Pada komputer runner, pasang Git, Python 3.13, dan Docker Desktop dengan Compose v2. Pastikan
+   Docker Desktop sedang berjalan dan perintah `docker info` serta `docker compose version`
+   berhasil.
+3. Di repository GitHub buka **Settings → Actions → Runners → New self-hosted runner**. Ikuti
+   instruksi Windows yang dibuat GitHub, gunakan folder
+   `%USERPROFILE%\actions-runner-laundry`, dan tambahkan label `laundry-deploy`. Jangan bagikan
+   registration token runner; token itu hanya untuk mendaftarkan runner dan akan kedaluwarsa.
+4. Jalankan `.\run.cmd` dari folder runner seperti contoh di atas. Biarkan sesi Windows dan
+   Docker Desktop tetap aktif selama job deploy berlangsung.
+5. Untuk rilis resmi, setelah perubahan siap dan tes lokal lolos, perbarui `VERSION` ke versi
+   baru, commit dan push perubahan itu, lalu buat dan push tag yang sama dengan isi `VERSION`.
+   Contoh jika versi baru `1.0.1`:
+
+   ```powershell
+   git tag v1.0.1
+   git push origin v1.0.1
+   ```
+
+   Push biasa dan pull request menjalankan CI saja. Tag `vX.Y.Z` menjalankan workflow Release,
+   membangun image dan men-deploy staging. Jalankan workflow **Promote ke production demo**
+   secara manual, lalu isi konfirmasi persis `PROMOTE`. Workflow **Rollback** juga dijalankan
+   manual. Job deploy akan menunggu bila runner sedang mati.
+
 ## Endpoint
 
 | Endpoint | Fungsi |
@@ -166,10 +198,32 @@ python scripts/ops.py drill-persistence staging                 # data tetap ada
 python scripts/ops.py drill-restore drill                       # pemulihan data
 python scripts/ops.py seed drill --orders 5000                  # kondisi awal benchmark
 python scripts/loadtest.py run --base-url http://127.0.0.1:8082 --scenario summary --requests 200 --concurrency 10 --container laundry-drill-app-1 --label baseline --out results/perf-baseline.json
+python scripts/loadtest.py compare results/perf-baseline.json results/perf-sesudah.json
 ```
 
 Semua tindakan dicatat dengan waktunya di `~/.laundry-deploy/ops-log.jsonl` (bahan timeline
 postmortem).
+
+### Backup, restore, dan benchmark
+
+- `backup <env>` menyimpan salinan di volume `/backups` dan menyalin file beserta checksum ke
+  `~/.laundry-deploy/backups/<env>/` pada host.
+- `restore <env> --file <path>` menerima nama file yang sudah ada di volume backup atau path
+  file di host. Restore menghentikan aplikasi sementara dan **mengganti database aktif**;
+  pastikan environment dan file backup benar sebelum menjalankannya. Contoh PowerShell:
+
+  ```powershell
+  python scripts/ops.py backup staging
+  python scripts/ops.py restore staging --file "$env:USERPROFILE\.laundry-deploy\backups\staging\<nama-backup.db>"
+  ```
+
+- `drill-restore` dan `seed` ditujukan untuk environment `drill`, bukan data production.
+  `seed drill --orders 5000` mereset data di volume drill sebelum membuat data sintetis baru.
+- Untuk eksperimen yang bisa dibandingkan, jalankan `seed` dengan jumlah order yang sama,
+  gunakan skenario/request/concurrency yang sama, simpan kedua hasil dengan `--out`, lalu
+  bandingkan memakai `loadtest.py compare`. Opsi `--container` mengambil sampel CPU dan RAM
+  melalui Docker; tanpa opsi itu metrik resource tidak direkam. Skenario `create` menambahkan
+  order uji ke database.
 
 ## Struktur repositori
 
