@@ -4,7 +4,7 @@
 
 Kelompok 3: Judika Marpaung (2314000021), Paulus Firal Ohoiwutun (2314000004)
 Repositori: https://github.com/JudikaM/laundry-sdi-kelompok3 (publik)
-Tag rilis: `v1.0.0`, `v1.1.0` **[ISI setelah demo]** · Commit final: **[ISI]**
+Tag rilis: `v1.0.0` (commit `bbd0e4a`), `v1.1.0` (commit `8a653f7`) · Commit final: `8a653f7`
 
 > Draf. Bagian bertanda **[ISI]** dilengkapi anggota sebelum dikumpulkan. Semua angka berasal
 > dari bukti di repositori (folder `results/` dan link workflow).
@@ -71,7 +71,7 @@ Alur yang berjalan:
 5. Persetujuan rilis dilakukan dengan menjalankan workflow Promote dan mengetik `PROMOTE`. Image
    dengan digest yang sama di-deploy ke production demo, diuji, dan di-rollback bila gagal.
 
-**Tes.** v1.0.0 memiliki 57 tes otomatis (v1.1.0: 64). Tes mencakup transaksi sukses, input tidak
+**Tes.** v1.0.0 memiliki 57 tes otomatis (v1.1.0: 67). Tes mencakup transaksi sukses, input tidak
 valid (berat 0/negatif/lebih dari 50 kg, nama kosong, layanan tidak ada, harga dikirim klien),
 aturan bisnis perubahan status, metrik yang memisahkan 4xx dari 5xx, aturan alert,
 backup-restore, dan logika pemilihan rollback.
@@ -79,7 +79,7 @@ backup-restore, dan logika pemilihan rollback.
 | Klaim | Sebelum | Sesudah | Bukti |
 |---|---|---|---|
 | Rilis v1.0.0 | Belum ada | Staging dan production menjalankan v1.0.0, commit `bbd0e4a`, digest `sha256:e338d22b...` yang sama | Release run 49416943964 (tes 11 s, build 53 s, deploy 31 s); Promote run 49417327105 |
-| Rilis v1.1.0 | v1.0.0 | **[ISI setelah demo]** | **[ISI]** |
+| Rilis v1.1.0 | v1.0.0; order #13 dibuat sebelum rilis | Staging dan production menjalankan v1.1.0, commit `8a653f7`, digest `sha256:5280aea7...` yang sama; order #13 tetap ada; filter status bekerja | Release run 49475833082 (tes 18 s, build 66 s, deploy 47 s); Promote run 49476194688 |
 | Rollback | Staging v1.1.0 + fault | Staging v1.0.0, digest `e338d22b...` | Rollback run 49442951294 |
 | Restore | Order #4901 hilang (404) | Order #4901 kembali | `results/drill/drill3-pemulihan-data.json` |
 

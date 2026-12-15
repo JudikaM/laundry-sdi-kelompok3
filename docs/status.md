@@ -28,7 +28,7 @@ Uji coba pipeline sebelum tag: [run 49416337834](https://github.com/JudikaM/laun
 tes 16 s, build 71 s, deploy staging 51 s), menjadi image
 `sha256:2d2788a28f25c33c030dfb63db4c43c3b3e18c009d9d14f1cf61c05ceed3b32a` (commit `e1a42e2`).
 Image ini dipakai untuk eksperimen kinerja dan drill gangguan. Setelah drill, staging
-dikembalikan ke v1.0.0. Rilis resmi v1.1.0 dilakukan saat demo: merge PR, tag `v1.1.0`, lalu Promote.
+dikembalikan ke v1.0.0. Rilis resmi v1.1.0 sudah dilakukan saat demo (lihat bagian di bawah).
 
 ## Eksperimen kinerja resmi (15 Desember 2026)
 
@@ -97,6 +97,6 @@ eksperimen di atas).
 
 ## Rencana (belum diuji)
 
-- Rilis resmi v1.1.0 lewat pipeline saat demo (PR #1 sudah siap).
+- (selesai) Rilis resmi v1.1.0 tanggal 15 Desember 2026: PR #1 di-merge, tag `v1.1.0` (commit `8a653f7`), [Release run 49475833082](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49475833082), [Promote run 49476194688](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49476194688). Staging dan production menjalankan digest `sha256:5280aea7a2d2e6c69d275eddee6dd00a31b1152d7631682d8a7c8d08ff827e39`; order #13 yang dibuat sebelum rilis tetap ada.
 - Laporan final (isi bagian [ISI] di kerangka), screenshot dashboard, rekaman cadangan 5-7 menit.
 - Repositori sudah publik, jadi dosen tidak perlu diundang untuk membaca.
