@@ -122,7 +122,12 @@ dicatat: metrik di memori hilang saat container diganti, sehingga bukti harus di
 rollback; belum ada notifikasi alert aktif; dan waktu dari diagnosis ke tindakan pada drill lebih
 cepat daripada operasi nyata karena dijalankan dengan skrip.
 
-**[ISI: dua screenshot dashboard staging, status OK -> ALERT AKTIF -> OK, diambil saat mengulang drill]**
+Dashboard staging saat drill diulang pada 15 Desember 2026 pukul 12.30 WIB dengan kandidat
+v1.1.0 (commit `2495fde`). Sebelum gangguan statusnya OK (42 request valid, 0 error).
+
+![Gambar 1. Saat gangguan: HIGH_ERROR_RATE menyala, 41 dari 42 request valid gagal (error rate 97,6%), dengan label fault simulasi.](img/dashboard-alert.png)
+
+![Gambar 2. Setelah rollback dan 30 transaksi pemulihan: semua aturan alert kembali OK, success rate 100%.](img/dashboard-pulih.png)
 
 ## 5. Eksperimen kinerja dan biaya
 
@@ -183,4 +188,4 @@ dan mengubah hasilnya.
   PR #1 dan PR #2.
 - B. Runbook: `docs/runbook/` (rilis, rollback, backup/restore, troubleshooting, skrip demo).
 - C. Data mentah: `results/kinerja/`, `results/drill/`, `results/riwayat/`.
-- D. Screenshot pendukung **[ISI]**.
+- D. Screenshot pendukung: `docs/laporan/img/` (dashboard saat gangguan dan setelah pulih).
