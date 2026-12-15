@@ -87,8 +87,15 @@ mengambil ulang GIL untuk setiap baris. Dengan 10 thread, setiap baris memicu pe
 Temuan ini kemudian diuji ulang secara resmi dengan image dari pipeline (lihat bagian
 eksperimen di atas).
 
+## Dokumen operasional
+
+- Runbook rilis, rollback, backup/restore, troubleshooting, dan skrip demo: [runbook/](runbook/README.md).
+  Prosedurnya memakai perintah yang sudah dijalankan di drill dan rilis v1.0.0.
+- Kerangka laporan: [laporan/kerangka-laporan.md](laporan/kerangka-laporan.md).
+- Paulus (`Paulusfiral`) sudah menjadi collaborator repositori.
+
 ## Rencana (belum diuji)
 
 - Rilis resmi v1.1.0 lewat pipeline saat demo (PR #1 sudah siap).
-- Runbook rilis, rollback, backup/restore, troubleshooting; laporan maksimal 6 halaman; rekaman cadangan.
-- Akses Paulus dan dosen ke repositori private (undang sebagai collaborator).
+- Laporan final (isi bagian [ISI] di kerangka), screenshot dashboard, rekaman cadangan 5-7 menit.
+- Akses dosen ke repositori private (undang sebagai collaborator).
