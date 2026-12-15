@@ -20,6 +20,41 @@ Repositori private: https://github.com/JudikaM/laundry-sdi-kelompok3
 Uji coba pipeline sebelum tag: [run 49416337834](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49416337834)
 (workflow_dispatch dari `main`, image `sha-ced95ce`).
 
+## Kandidat v1.1.0 (PR #1, belum dirilis)
+
+[PR #1](https://github.com/JudikaM/laundry-sdi-kelompok3/pull/1) berisi filter status, ringkasan
+`GROUP BY`, dan index `(status, id)`; CI lulus. Kandidatnya dibangun pipeline dari branch
+`fitur/v1.1.0` ([run 49441307144](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49441307144):
+tes 16 s, build 71 s, deploy staging 51 s), menjadi image
+`sha256:2d2788a28f25c33c030dfb63db4c43c3b3e18c009d9d14f1cf61c05ceed3b32a` (commit `e1a42e2`).
+Image ini dipakai untuk eksperimen kinerja dan drill gangguan. Setelah drill, staging
+dikembalikan ke v1.0.0. Rilis resmi v1.1.0 dilakukan saat demo: merge PR, tag `v1.1.0`, lalu Promote.
+
+## Eksperimen kinerja resmi (15 Desember 2026)
+
+Detail: [eksperimen-kinerja.md](eksperimen-kinerja.md). Kondisi sama untuk kedua versi:
+5000 order, 200 request, concurrency 10, mesin yang sama.
+
+| Metrik | v1.0.0 | v1.1.0 |
+|---|---|---|
+| P95 | 23.267 ms | 64 ms |
+| Throughput | 0,48 req/s | 213 req/s |
+| CPU per request | 3.799 ms | 13,6 ms |
+| RAM maksimum | 96 MiB | 59 MiB |
+
+Biaya tunai aktual Rp0 (laptop kelompok + kuota gratis GitHub).
+
+## Empat drill (15 Desember 2026, image dari pipeline)
+
+Detail dan bukti: [drill.md](drill.md); postmortem: [postmortem-drill-gangguan.md](postmortem-drill-gangguan.md).
+
+| Drill | Hasil |
+|---|---|
+| Pipeline gagal | Release dari branch `uji/pipeline-gagal` berhenti di gerbang tes, build dan deploy dilewati, production tetap `bbd0e4a` |
+| Gangguan setelah rilis | Alert menyala 8,7 detik setelah injeksi; rollback lewat workflow ke v1.0.0 (image + konfigurasi); pulih sekitar 75 detik setelah injeksi |
+| Pemulihan data | Order yang dihapus di salinan uji kembali setelah restore 4,46 detik |
+| Data tetap ada | Order tetap ada setelah container staging dibuat ulang tanpa menghapus volume |
+
 ## Skrip operasional (diuji lokal, 15 Desember 2026)
 
 Uji ini memakai image yang dibangun lokal dan project Compose terpisah (`laundryverify-*`) yang
@@ -49,12 +84,11 @@ mengambil ulang GIL untuk setiap baris. Dengan 10 thread, setiap baris memicu pe
 | `GROUP BY status` (rencana v1.1.0) | 0,01 detik |
 | v1.0.0 dengan 10 proses (bukan thread) | 0,13 detik |
 
-Eksperimen resmi (baseline v1.0.0 vs v1.1.0 dari image pipeline) belum dijalankan.
+Temuan ini kemudian diuji ulang secara resmi dengan image dari pipeline (lihat bagian
+eksperimen di atas).
 
 ## Rencana (belum diuji)
 
-- Rilis v1.1.0 (filter status + ringkasan `GROUP BY` dan index) lewat pipeline.
-- Empat drill dengan image dari pipeline, beserta bukti dan postmortem.
-- Eksperimen kinerja resmi dan laporan biaya.
+- Rilis resmi v1.1.0 lewat pipeline saat demo (PR #1 sudah siap).
 - Runbook rilis, rollback, backup/restore, troubleshooting; laporan maksimal 6 halaman; rekaman cadangan.
-- Akses dosen ke repositori private (undang sebagai collaborator).
+- Akses Paulus dan dosen ke repositori private (undang sebagai collaborator).
