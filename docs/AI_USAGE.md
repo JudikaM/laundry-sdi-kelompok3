@@ -6,7 +6,6 @@ jawab menjelaskan, menguji, dan mengubah hasilnya. Catatan ini diperbarui setiap
 | Tanggal | Alat | Bagian yang dibantu | Diperiksa oleh |
 |---|---|---|---|
 | 2026-12-15 | Claude Code (model Claude Opus 5.5) | Kerangka v1.0.0: kode aplikasi, tes, Dockerfile, Compose, `scripts/ops.py`, smoke test, skrip benchmark, workflow GitHub Actions, README, dan dokumen arsitektur. Uji lokal deploy, promote, rollback, drill fault, drill data, dan benchmark awal. | _isi nama anggota yang memeriksa_ |
-| 2026-12-15 | Claude Code (model Claude Opus 5.5) | Pembuatan repo GitHub, pemasangan runner self-hosted, pembaruan versi GitHub Actions, rilis dan promote v1.0.0. Persiapan v1.1.0: filter status, ringkasan `GROUP BY`, index, tes, CHANGELOG, dan pengukuran CPU benchmark dari cgroup. | _isi nama anggota yang memeriksa_ |
 
 ## Yang tetap dikerjakan dan dipahami anggota
 

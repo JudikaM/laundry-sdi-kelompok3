@@ -51,28 +51,9 @@ mengambil ulang GIL untuk setiap baris. Dengan 10 thread, setiap baris memicu pe
 
 Eksperimen resmi (baseline v1.0.0 vs v1.1.0 dari image pipeline) belum dijalankan.
 
-## v1.1.0 (disiapkan di pull request, belum dirilis)
-
-Branch `fitur/v1.1.0` berisi filter status, ringkasan `GROUP BY`, dan index `(status, id)`
-(lihat [CHANGELOG.md](../CHANGELOG.md)). Rilisnya dilakukan saat demo: merge PR, tag `v1.1.0`,
-lalu promote, sesuai urutan demo di dokumen tugas.
-
-Uji lokal endpoint ringkasan dengan kondisi yang sama (5000 order, 200 request, concurrency 10).
-Image dibangun lokal, jadi belum dihitung sebagai eksperimen resmi:
-
-| Metrik | v1.0.0 (lokal) | v1.1.0 (lokal) |
-|---|---|---|
-| P95 | 13.589 ms | 28 ms |
-| Throughput | 0,75 req/s | 455 req/s |
-| CPU per request | belum diukur dengan metode cgroup | 4,9 ms |
-
-Skrip benchmark sekarang mengukur CPU dari cgroup container (waktu CPU sebelum dan sesudah uji),
-karena `docker stats` hanya sempat mengambil satu sampel pada uji v1.1.0 yang selesai dalam
-0,4 detik dan angkanya menyesatkan (11%, padahal 223%).
-
 ## Rencana (belum diuji)
 
-- Rilis v1.1.0 lewat pipeline saat demo (PR sudah disiapkan).
+- Rilis v1.1.0 (filter status + ringkasan `GROUP BY` dan index) lewat pipeline.
 - Empat drill dengan image dari pipeline, beserta bukti dan postmortem.
 - Eksperimen kinerja resmi dan laporan biaya.
 - Runbook rilis, rollback, backup/restore, troubleshooting; laporan maksimal 6 halaman; rekaman cadangan.
