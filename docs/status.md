@@ -91,7 +91,8 @@ eksperimen di atas).
 
 - Runbook rilis, rollback, backup/restore, troubleshooting, dan skrip demo: [runbook/](runbook/README.md).
   Prosedurnya memakai perintah yang sudah dijalankan di drill dan rilis v1.0.0.
-- Kerangka laporan: [laporan/kerangka-laporan.md](laporan/kerangka-laporan.md).
+- Kerangka laporan: [laporan/kerangka-laporan.md](laporan/kerangka-laporan.md); draf laporan
+  (sekitar 5-6 halaman, sisa bagian [ISI]): [laporan/laporan.md](laporan/laporan.md).
 - Paulus (`Paulusfiral`) sudah menjadi collaborator repositori.
 
 ## Rencana (belum diuji)
