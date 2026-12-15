@@ -35,6 +35,10 @@ def test_form_input_tidak_valid_menampilkan_pesan(client):
     assert response.status_code == 422
     assert "Nama pelanggan wajib diisi" in response.text
     assert "Berat harus angka" in response.text
+    # Kolom yang salah ditandai untuk pembaca layar, kolom yang benar tidak.
+    assert 'aria-describedby="nama_pelanggan-error"' in response.text
+    assert 'id="berat_kg-error"' in response.text
+    assert 'aria-describedby="layanan_kode-error"' not in response.text
 
 
 def test_form_ubah_status_mengikuti_aturan(client):

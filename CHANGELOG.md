@@ -12,6 +12,16 @@ Versi mengikuti tag git `vX.Y.Z`; image di GHCR diberi tag yang sama dan `sha-<c
   sekitar 13,6 detik. Uji lokal 1.1.0 pada kondisi yang sama: P95 sekitar 28 ms.
 - **Index baru** `idx_orders_status_id (status, id)` untuk filter dan ringkasan. Perubahan skema
   hanya menambah index (tabel tidak berubah), sehingga rollback ke 1.0.0 tetap aman.
+- **Tampilan lebih rapi dan mudah dipakai:**
+  - Di layar HP, Daftar Order tampil sebagai kartu, sehingga status dan tombol aksi selalu
+    terlihat tanpa geser ke samping.
+  - Label aksi diperjelas menjadi "Mulai proses" / "Tandai selesai".
+  - Pesan error form tampil di bawah kolom yang salah, dan kursor pindah ke isian pertama yang
+    salah.
+  - Ringkasan menampilkan porsi tiap status.
+  - Waktu di dashboard tampil dalam WIB.
+  - Target sentuh di HP minimal 44 px, fokus keyboard terlihat jelas, dan ada dukungan
+    *reduced motion*.
 
 ## 1.0.0 - 2026-12-15
 

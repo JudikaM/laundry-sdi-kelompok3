@@ -1,36 +1,65 @@
 {% extends "base.html" %}
 {% block title %}Buat Order{% endblock %}
 {% block content %}
-<h1>Buat order baru</h1>
+<div class="page-head">
+  <div>
+    <h1>Buat order baru</h1>
+    <p>Order baru selalu berstatus diterima. Total harga dihitung otomatis dari berat dan layanan.</p>
+  </div>
+</div>
 
+{% set fe = field_errors or {} %}
 {% if errors %}
+{% set lainnya = errors | reject('in', fe.values() | list) | list %}
 <div class="alert alert-error" role="alert">
   <strong>Order belum tersimpan.</strong>
-  <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  {% if fe %}Periksa {{ fe | length }} isian yang ditandai di bawah.{% endif %}
+  {% for error in lainnya %}<div>{{ error }}</div>{% endfor %}
 </div>
 {% endif %}
 
 {# novalidate: validasi dilakukan server agar aturan input bisa didemokan dari browser #}
 <form method="post" action="/orders" class="card form" novalidate>
-  <label for="nama_pelanggan">Nama pelanggan</label>
-  <input id="nama_pelanggan" name="nama_pelanggan" maxlength="100" autocomplete="off"
-         value="{{ form.nama_pelanggan or '' }}">
+  <div class="field">
+    <label for="nama_pelanggan">Nama pelanggan</label>
+    <input id="nama_pelanggan" name="nama_pelanggan" maxlength="100" autocomplete="off"
+           value="{{ form.nama_pelanggan or '' }}"
+           {% if fe.nama_pelanggan %}aria-invalid="true" aria-describedby="nama_pelanggan-error"{% endif %}>
+    {% if fe.nama_pelanggan %}<p class="field-error" id="nama_pelanggan-error">{{ fe.nama_pelanggan }}</p>{% endif %}
+  </div>
 
-  <label for="layanan_kode">Layanan</label>
-  <select id="layanan_kode" name="layanan_kode">
-    <option value="">Pilih layanan</option>
-    {% for item in layanan %}
-    <option value="{{ item.kode }}"{% if form.layanan_kode == item.kode %} selected{% endif %}>
-      {{ item.nama }} ({{ item.harga_per_kg | rupiah }}/kg)
-    </option>
-    {% endfor %}
-  </select>
+  <div class="field">
+    <label for="layanan_kode">Layanan</label>
+    <select id="layanan_kode" name="layanan_kode"
+            {% if fe.layanan_kode %}aria-invalid="true" aria-describedby="layanan_kode-error"{% endif %}>
+      <option value="">Pilih layanan</option>
+      {% for item in layanan %}
+      <option value="{{ item.kode }}"{% if form.layanan_kode == item.kode %} selected{% endif %}>
+        {{ item.nama }} ({{ item.harga_per_kg | rupiah }}/kg)
+      </option>
+      {% endfor %}
+    </select>
+    {% if fe.layanan_kode %}<p class="field-error" id="layanan_kode-error">{{ fe.layanan_kode }}</p>{% endif %}
+  </div>
 
-  <label for="berat_kg">Berat (kg)</label>
-  <input id="berat_kg" name="berat_kg" inputmode="decimal" placeholder="mis. 2,5"
-         value="{{ form.berat_kg or '' }}">
-  <p class="hint">Lebih dari 0 sampai 50 kg, maksimal 1 angka di belakang koma. Total harga dihitung oleh server.</p>
+  <div class="field">
+    <label for="berat_kg">Berat (kg)</label>
+    <input id="berat_kg" name="berat_kg" inputmode="decimal" placeholder="mis. 2,5"
+           value="{{ form.berat_kg or '' }}"
+           aria-describedby="berat_kg-hint{% if fe.berat_kg %} berat_kg-error{% endif %}"
+           {% if fe.berat_kg %}aria-invalid="true"{% endif %}>
+    <p class="hint" id="berat_kg-hint">Lebih dari 0 sampai 50 kg, maksimal 1 angka di belakang koma.</p>
+    {% if fe.berat_kg %}<p class="field-error" id="berat_kg-error">{{ fe.berat_kg }}</p>{% endif %}
+  </div>
 
-  <button type="submit">Simpan order</button>
+  <div class="form-actions">
+    <button type="submit">Simpan order</button>
+    <a href="/orders">Batal</a>
+  </div>
 </form>
+
+<script>
+  // Arahkan fokus ke isian pertama yang salah agar langsung bisa diperbaiki.
+  document.querySelector('[aria-invalid="true"]')?.focus();
+</script>
 {% endblock %}

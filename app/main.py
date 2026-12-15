@@ -68,6 +68,16 @@ def friendly_errors(exc: ValidationError) -> list[str]:
     return messages
 
 
+def field_errors(exc: ValidationError) -> dict[str, str]:
+    """Pesan per kolom, ditampilkan tepat di bawah kolom yang salah."""
+    errors: dict[str, str] = {}
+    for error in exc.errors():
+        field = str(error["loc"][0]) if error.get("loc") else ""
+        if field in FIELD_MESSAGES:
+            errors.setdefault(field, FIELD_MESSAGES[field])
+    return errors
+
+
 def get_conn(request: Request) -> Iterator[sqlite3.Connection]:
     """Satu koneksi SQLite per request, ditutup setelah respons dikirim."""
     conn = db.connect(request.app.state.settings.database_path)
@@ -257,7 +267,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/orders/new", response_class=HTMLResponse, include_in_schema=False)
     def page_new_order(request: Request, conn: Conn):
-        context = {"layanan": repository.list_layanan(conn), "form": {}, "errors": []}
+        context = {
+            "layanan": repository.list_layanan(conn),
+            "form": {},
+            "errors": [],
+            "field_errors": {},
+        }
         return render(request, "order_new.html", context, active="new")
 
     @app.post("/orders", response_class=HTMLResponse, include_in_schema=False)
@@ -278,9 +293,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             order = services.create_order(conn, OrderCreate.model_validate(form), settings)
         except ValidationError as exc:
             context["errors"] = friendly_errors(exc)
+            context["field_errors"] = field_errors(exc)
             return render(request, "order_new.html", context, status_code=422, active="new")
         except InvalidInputError as exc:
             context["errors"] = [str(exc)]
+            context["field_errors"] = {"layanan_kode": str(exc)}
             return render(request, "order_new.html", context, status_code=422, active="new")
         except SimulatedFaultError as exc:
             context = {"title": "Layanan sedang terganggu", "message": str(exc), "simulasi": True}
