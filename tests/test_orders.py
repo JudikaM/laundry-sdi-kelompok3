@@ -32,6 +32,16 @@ def test_total_dibulatkan_ke_rupiah_terdekat(client):
     assert order["total_harga"] == 15000  # 2,5 kg x Rp6.000
 
 
+@pytest.mark.parametrize(
+    ("berat_kg", "layanan_kode", "total_harga"),
+    [(0.1, "SS", 500), (49.9, "SS", 249500)],
+)
+def test_total_order_pada_batas_berat(client, berat_kg, layanan_kode, total_harga):
+    order = create_order(client, layanan_kode=layanan_kode, berat_kg=berat_kg).json()
+
+    assert order["total_harga"] == total_harga
+
+
 # ------------------------------------------------------------------ input tidak valid
 @pytest.mark.parametrize(
     ("overrides", "field"),
