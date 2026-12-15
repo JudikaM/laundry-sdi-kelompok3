@@ -17,7 +17,6 @@ from app.domain import (
     check_transition,
     hitung_total,
 )
-from app.observability import span
 from app.schemas import OrderCreate
 
 RECENT_LIMIT = 100
@@ -51,8 +50,8 @@ def get_order(conn: sqlite3.Connection, order_id: int) -> dict:
     return order
 
 
-def list_orders(conn: sqlite3.Connection) -> list[dict]:
-    return repo.list_recent_orders(conn, RECENT_LIMIT)
+def list_orders(conn: sqlite3.Connection, status: str | None = None) -> list[dict]:
+    return repo.list_recent_orders(conn, RECENT_LIMIT, status)
 
 
 def change_status(conn: sqlite3.Connection, order_id: int, target: str) -> dict:
@@ -68,23 +67,21 @@ def change_status(conn: sqlite3.Connection, order_id: int, target: str) -> dict:
 def summary(conn: sqlite3.Connection) -> dict:
     """Ringkasan jumlah order per status.
 
-    v1.0.0 sengaja memakai cara sederhana: ambil semua order lalu hitung di Python.
-    Cara ini makin lambat seiring bertambahnya data dan menjadi baseline eksperimen kinerja.
+    v1.1.0: dihitung di database dengan satu query GROUP BY, jadi Python hanya membaca satu
+    baris per status. v1.0.0 membaca semua order ke Python; dengan 5000 order dan 10 request
+    paralel, P95-nya sekitar 13,6 detik karena modul sqlite3 berebut GIL di setiap baris.
     """
-    orders = repo.list_all_orders(conn)
-    with span("app.hitung_ringkasan", jumlah_baris=len(orders)):
-        per_status = {
-            status: {"status": status, "jumlah": 0, "berat_kg": 0.0, "total_harga": 0}
-            for status in STATUSES
-        }
-        for order in orders:
-            item = per_status[order["status"]]
-            item["jumlah"] += 1
-            item["berat_kg"] += order["berat_kg"]
-            item["total_harga"] += order["total_harga"]
+    per_status = {
+        status: {"status": status, "jumlah": 0, "berat_kg": 0.0, "total_harga": 0}
+        for status in STATUSES
+    }
+    for row in repo.summary_by_status(conn):
+        per_status[row["status"]].update(
+            jumlah=row["jumlah"],
+            berat_kg=round(row["berat_kg"], 1),
+            total_harga=row["total_harga"],
+        )
     items = list(per_status.values())
-    for item in items:
-        item["berat_kg"] = round(item["berat_kg"], 1)
     return {
         "per_status": items,
         "total_order": sum(item["jumlah"] for item in items),

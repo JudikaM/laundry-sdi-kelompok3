@@ -27,6 +27,11 @@ CREATE TABLE IF NOT EXISTS orders (
     created_at      TEXT    NOT NULL,
     updated_at      TEXT    NOT NULL
 );
+
+-- v1.1.0: index untuk filter status dan ringkasan per status. Perubahan ini hanya MENAMBAH
+-- index (tabel tidak berubah), sehingga image v1.0.0 tetap bisa memakai database yang sama
+-- saat rollback.
+CREATE INDEX IF NOT EXISTS idx_orders_status_id ON orders (status, id);
 """
 
 # Katalog layanan berasal dari seed, jadi tidak ada halaman admin. Harganya sintetis.

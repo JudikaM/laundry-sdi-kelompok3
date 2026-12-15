@@ -1,10 +1,35 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="card{% if simulasi %} card-fault{% endif %}">
-  <h1>{{ title }}</h1>
-  <p>{{ message }}</p>
-  <p class="muted">Sebutkan request ID <code>{{ request_id() }}</code> saat melapor.</p>
-  <p><a href="/orders">Kembali ke daftar order</a></p>
-</div>
+<section class="card error-panel{% if simulasi %} card-fault{% endif %}" aria-labelledby="judul-error">
+  <h1 id="judul-error">{{ title }}</h1>
+  <p class="error-message">{{ message }}</p>
+
+  {% if hint %}<p class="error-hint">{{ hint }}</p>{% endif %}
+  {% if hint_code %}<p><code class="code-block">{{ hint_code }}</code></p>{% endif %}
+
+  {% if retry_form %}
+  <dl class="retry-summary" aria-label="Isian yang tersimpan">
+    <dt>Pelanggan</dt><dd>{{ retry_form.nama_pelanggan or '-' }}</dd>
+    <dt>Layanan</dt><dd>{{ retry_layanan or '-' }}</dd>
+    <dt>Berat</dt><dd>{% if retry_form.berat_kg %}{{ retry_form.berat_kg | replace('.', ',') }} kg{% else %}-{% endif %}</dd>
+  </dl>
+  {% endif %}
+
+  <div class="form-actions">
+    {% if retry_form %}
+    <form method="post" action="/orders" class="inline">
+      <input type="hidden" name="nama_pelanggan" value="{{ retry_form.nama_pelanggan }}">
+      <input type="hidden" name="layanan_kode" value="{{ retry_form.layanan_kode }}">
+      <input type="hidden" name="berat_kg" value="{{ retry_form.berat_kg }}">
+      <button type="submit">Coba simpan lagi</button>
+    </form>
+    <a class="button secondary" href="/orders">Kembali ke daftar order</a>
+    {% else %}
+    <a class="button" href="/orders">Kembali ke daftar order</a>
+    {% endif %}
+  </div>
+
+  <p class="error-meta">{% if kode %}Kode HTTP {{ kode }} · {% endif %}saat melapor, sebutkan request ID <code>{{ request_id() }}</code></p>
+</section>
 {% endblock %}

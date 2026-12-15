@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 
 import pytest
 
@@ -122,3 +123,54 @@ def test_ringkasan_jumlah_per_status(client):
     assert summary["total_order"] == 3
     assert summary["total_berat_kg"] == 6.0
     assert summary["total_harga"] == 6 * 8000
+
+
+def test_ringkasan_tanpa_order_semua_nol(client):
+    summary = client.get("/api/summary").json()
+
+    assert [item["status"] for item in summary["per_status"]] == ["diterima", "diproses", "selesai"]
+    assert all(item["jumlah"] == 0 and item["total_harga"] == 0 for item in summary["per_status"])
+    assert summary["total_order"] == 0
+
+
+# ------------------------------------------------------------------ v1.1.0: filter status
+def test_api_daftar_order_bisa_difilter_per_status(client):
+    ids = [create_order(client).json()["id"] for _ in range(3)]
+    change_status(client, ids[0], "diproses")
+    change_status(client, ids[1], "diproses")
+    change_status(client, ids[1], "selesai")
+
+    diproses = client.get("/api/orders", params={"status": "diproses"}).json()
+    diterima = client.get("/api/orders", params={"status": "diterima"}).json()
+
+    assert [order["id"] for order in diproses] == [ids[0]]
+    assert [order["id"] for order in diterima] == [ids[2]]
+    assert len(client.get("/api/orders").json()) == 3
+
+
+def test_api_filter_status_tidak_dikenal_422(client):
+    assert client.get("/api/orders", params={"status": "hilang"}).status_code == 422
+
+
+def test_index_status_hanya_tambahan_skema(settings, client):
+    conn = sqlite3.connect(settings.database_path)
+    try:
+        indexes = {
+            row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'index'")
+        }
+        columns = [row[1] for row in conn.execute("PRAGMA table_info(orders)")]
+    finally:
+        conn.close()
+
+    assert "idx_orders_status_id" in indexes
+    # Kolom tabel sama dengan v1.0.0, jadi rollback ke image lama tetap aman.
+    assert columns == [
+        "id",
+        "nama_pelanggan",
+        "layanan_kode",
+        "berat_kg",
+        "total_harga",
+        "status",
+        "created_at",
+        "updated_at",
+    ]

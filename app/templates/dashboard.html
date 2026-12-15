@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Monitoring · {{ env_label }} · Laundry</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d5bd6'/%3E%3Ccircle cx='16' cy='18' r='8' fill='none' stroke='white' stroke-width='3'/%3E%3Crect x='7' y='5' width='5' height='3' rx='1.5' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="env-{{ settings.app_env }}">
   <header class="topbar">
     <span class="brand">Monitoring<span>Laundry Kelompok 3</span></span>
-    <nav></nav>
     <span class="env-badge">{{ env_label }}</span>
   </header>
   <main>
-    <section class="status-hero" id="hero" data-status="LOADING">
+    <section class="status-hero" id="hero" data-status="LOADING" role="status" aria-live="polite">
       <div class="status-word" id="status-word">Memuat...</div>
-      <div id="status-note"></div>
+      <div class="status-note" id="status-note"></div>
     </section>
 
     <section class="stats">
@@ -61,13 +61,14 @@
     const TOKEN = {{ token | tojson }};
     const LABEL = {
       OK: "OK",
-      FIRING: "ALERT AKTIF",
-      INSUFFICIENT_DATA: "DATA TIDAK CUKUP",
-      STALE: "DATA BASI (STALE)",
+      FIRING: "Alert aktif",
+      INSUFFICIENT_DATA: "Data tidak cukup",
+      STALE: "Data basi (stale)",
     };
     const pct = (v) => (v === null || v === undefined ? "-" : (v * 100).toFixed(1) + "%");
     const ms = (v) => (v === null || v === undefined ? "-" : v.toFixed(1) + " ms");
     const byId = (id) => document.getElementById(id);
+    const wib = (iso) => iso ? new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " WIB" : "-";
 
     function cell(row, text, className) {
       const td = document.createElement("td");
@@ -126,7 +127,7 @@
           cell(tr, LABEL[a.state] || a.state, "state state-" + a.state);
           cell(tr, a.rule === "HIGH_ERROR_RATE" ? pct(a.value) : ms(a.value), "num");
           cell(tr, a.rule === "HIGH_ERROR_RATE" ? pct(a.threshold) : ms(a.threshold), "num");
-          cell(tr, a.since || "-");
+          cell(tr, wib(a.since));
         });
         fill("routes", m.routes, 5, (tr, r) => {
           cell(tr, r.route);
@@ -136,7 +137,7 @@
           cell(tr, ms(r.p95_ms), "num");
         });
         fill("errors", m.recent_errors, 4, (tr, e) => {
-          cell(tr, e.time);
+          cell(tr, wib(e.time));
           cell(tr, `${e.method} ${e.route}`);
           cell(tr, e.status, "num");
           cell(tr, e.request_id).classList.add("mono");
@@ -151,7 +152,7 @@
           dd.textContent = value;
           defs.append(dt, dd);
         }
-        byId("updated").textContent = `Diperbarui ${m.generated_at} · data terakhir ${m.last_request_at || "-"} · refresh tiap 3 detik`;
+        byId("updated").textContent = `Diperbarui ${wib(m.generated_at)} · request terakhir ${wib(m.last_request_at)} · refresh tiap 3 detik`;
       } catch (err) {
         byId("hero").dataset.status = "STALE";
         byId("status-word").textContent = "Gagal memuat metrik";

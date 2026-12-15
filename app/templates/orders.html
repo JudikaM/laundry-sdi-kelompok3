@@ -2,42 +2,55 @@
 {% block title %}Daftar Order{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Daftar order</h1>
-  <a class="button" href="/orders/new">+ Buat order</a>
+  <div>
+    <h1>Daftar order</h1>
+    <p>Ubah status order secara berurutan: diterima, diproses, lalu selesai.</p>
+  </div>
+  <a class="button" href="/orders/new">Buat order</a>
 </div>
 
-{% if created %}<div class="alert alert-ok">Order #{{ created }} tersimpan.</div>{% endif %}
-{% if updated %}<div class="alert alert-ok">Status order #{{ updated }} diperbarui.</div>{% endif %}
+{% if created %}<div class="alert alert-ok" role="status">Order #{{ created }} tersimpan.</div>{% endif %}
+{% if updated %}<div class="alert alert-ok" role="status">Status order #{{ updated }} diperbarui.</div>{% endif %}
 {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+<nav class="filters" aria-label="Filter status">
+  <a href="/orders" class="chip{% if not status_filter %} active{% endif %}"{% if not status_filter %} aria-current="page"{% endif %}>Semua <span>{{ summary.total_order }}</span></a>
+  {% for item in summary.per_status %}
+  <a href="/orders?status={{ item.status }}" class="chip{% if status_filter == item.status %} active{% endif %}"{% if status_filter == item.status %} aria-current="page"{% endif %}>{{ item.status | capitalize }} <span>{{ item.jumlah }}</span></a>
+  {% endfor %}
+</nav>
 
 {% if orders %}
 <div class="card table-wrap">
-  <table>
+  <table class="orders-table">
+    <caption class="visually-hidden">Order terbaru{% if status_filter %} berstatus {{ status_filter }}{% endif %}</caption>
     <thead>
       <tr>
-        <th>#</th><th>Pelanggan</th><th>Layanan</th><th class="num">Berat</th>
-        <th class="num">Total</th><th>Status</th><th>Dibuat</th><th>Aksi</th>
+        <th scope="col">#</th><th scope="col">Pelanggan</th><th scope="col">Layanan</th>
+        <th scope="col" class="num">Berat</th><th scope="col" class="num">Total</th>
+        <th scope="col">Status</th><th scope="col">Dibuat</th><th scope="col"><span class="visually-hidden">Aksi</span></th>
       </tr>
     </thead>
     <tbody>
       {% for order in orders %}
       <tr{% if order.id == created or order.id == updated %} class="highlight"{% endif %}>
-        <td>{{ order.id }}</td>
-        <td>{{ order.nama_pelanggan }}</td>
-        <td>{{ order.layanan_nama }}</td>
-        <td class="num">{{ order.berat_kg | kg }}</td>
-        <td class="num">{{ order.total_harga | rupiah }}</td>
-        <td><span class="status status-{{ order.status }}">{{ order.status }}</span></td>
-        <td>{{ order.created_at | wib }}</td>
-        <td>
+        <td class="c-id">{{ order.id }}</td>
+        <td class="c-name"><span class="order-id">#{{ order.id }}</span>{{ order.nama_pelanggan }}</td>
+        <td class="c-service">{{ order.layanan_nama }}</td>
+        <td class="num c-weight">{{ order.berat_kg | kg }}</td>
+        <td class="num c-total">{{ order.total_harga | rupiah }}</td>
+        <td class="c-status"><span class="status status-{{ order.status }}">{{ order.status | capitalize }}</span></td>
+        <td class="c-date">{{ order.created_at | wib }}</td>
+        <td class="c-action">
           {% set target = next_status(order.status) %}
           {% if target %}
           <form method="post" action="/orders/{{ order.id }}/status" class="inline">
             <input type="hidden" name="status" value="{{ target }}">
-            <button type="submit" class="small">{{ 'Proses' if target == 'diproses' else 'Selesai' }}</button>
+            <input type="hidden" name="filter_status" value="{{ status_filter or '' }}">
+            <button type="submit" class="small{% if target == 'selesai' %} secondary{% endif %}" aria-label="{{ 'Mulai proses' if target == 'diproses' else 'Tandai selesai' }} order #{{ order.id }} ({{ order.nama_pelanggan }})">{{ 'Mulai proses' if target == 'diproses' else 'Tandai selesai' }}</button>
           </form>
           {% else %}
-          <span class="muted">-</span>
+          <span class="done">Tuntas</span>
           {% endif %}
         </td>
       </tr>
@@ -45,8 +58,16 @@
     </tbody>
   </table>
 </div>
-<p class="muted">Menampilkan {{ orders | length }} order terbaru (maksimal 100).</p>
+<p class="muted">Menampilkan {{ orders | length }} order terbaru{% if status_filter %} berstatus {{ status_filter }}{% endif %} (maksimal 100).</p>
+{% elif status_filter %}
+<div class="card empty">
+  <strong>Belum ada order berstatus {{ status_filter }}.</strong>
+  Order akan muncul di sini setelah statusnya berubah. <a href="/orders">Lihat semua order</a>.
+</div>
 {% else %}
-<div class="card empty">Belum ada order. <a href="/orders/new">Buat order pertama</a>.</div>
+<div class="card empty">
+  <strong>Belum ada order.</strong>
+  Catat cucian pertama, lalu ubah statusnya dari halaman ini. <a href="/orders/new">Buat order pertama</a>.
+</div>
 {% endif %}
 {% endblock %}

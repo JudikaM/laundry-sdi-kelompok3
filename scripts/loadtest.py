@@ -12,7 +12,9 @@ Metode:
 - warmup (tidak dihitung), lalu N request oleh C worker paralel (satu koneksi keep-alive per worker)
 - latency diukur di sisi klien per request; P95 memakai metode nearest-rank
 - throughput = jumlah request / durasi total pengujian
-- CPU dan RAM container diambil dari `docker stats --no-stream` selama pengujian
+- CPU rata-rata = waktu CPU container selama uji (cgroup `cpu.stat` usage_usec, dibaca sebelum
+  dan sesudah uji) / durasi uji. Cara ini tetap akurat walau uji hanya berlangsung sebentar.
+- RAM = nilai terbesar dari sampel `docker stats` dan `memory.current` cgroup sesudah uji
 - skenario `create` juga dipakai sebagai traffic untuk drill gangguan (error tetap dihitung)
 """
 
@@ -129,11 +131,29 @@ class StatsSampler(threading.Thread):
         memory = [s[1] for s in self.samples]
         return {
             "samples": len(self.samples),
-            "cpu_avg_pct": round(sum(cpu) / len(cpu), 2),
-            "cpu_max_pct": round(max(cpu), 2),
+            "cpu_samples_avg_pct": round(sum(cpu) / len(cpu), 2),
+            "cpu_samples_max_pct": round(max(cpu), 2),
             "mem_avg_mib": round(sum(memory) / len(memory), 1),
             "mem_max_mib": round(max(memory), 1),
         }
+
+
+def cgroup_stats(container: str) -> dict | None:
+    """Waktu CPU kumulatif (mikrodetik) dan memori saat ini dari cgroup v2 container."""
+    files = ["/sys/fs/cgroup/cpu.stat", "/sys/fs/cgroup/memory.current"]
+    result = subprocess.run(
+        ["docker", "exec", container, "cat", *files], capture_output=True, text=True, check=False
+    )
+    if result.returncode != 0:
+        return None
+    stats: dict[str, int] = {}
+    for line in result.stdout.splitlines():
+        key, _, value = line.strip().partition(" ")
+        if key == "usage_usec":
+            stats["cpu_usec"] = int(value)
+        elif key.isdigit() and not value:
+            stats["mem_bytes"] = int(key)
+    return stats if {"cpu_usec", "mem_bytes"} <= stats.keys() else None
 
 
 def fetch_version(base_url: str) -> dict:
@@ -158,6 +178,7 @@ def run_load(args: argparse.Namespace) -> dict:
 
     sampler = StatsSampler(args.container) if args.container else None
     idle = sampler.sample() if sampler else None
+    cgroup_before = cgroup_stats(args.container) if args.container else None
     if sampler:
         sampler.start()
 
@@ -181,9 +202,20 @@ def run_load(args: argparse.Namespace) -> dict:
     for thread in threads:
         thread.join()
     elapsed = time.perf_counter() - start
+    cgroup_after = cgroup_stats(args.container) if args.container else None
     resources = sampler.stop() if sampler else {"samples": 0}
     if idle:
         resources.update(idle_cpu_pct=idle[0], idle_mem_mib=round(idle[1], 1))
+    if cgroup_before and cgroup_after:
+        cpu_seconds = (cgroup_after["cpu_usec"] - cgroup_before["cpu_usec"]) / 1_000_000
+        mem_after = round(cgroup_after["mem_bytes"] / 1048576, 1)
+        resources.update(
+            cpu_seconds=round(cpu_seconds, 3),
+            cpu_avg_pct=round(cpu_seconds / elapsed * 100, 1),
+            cpu_ms_per_request=round(cpu_seconds * 1000 / max(len(results), 1), 2),
+            mem_after_mib=mem_after,
+            mem_max_mib=max(resources.get("mem_max_mib", 0), mem_after),
+        )
 
     latencies = [duration for _, duration in results]
     statuses = Counter(status for status, _ in results)
@@ -238,9 +270,10 @@ def print_result(result: dict) -> None:
         f"  latency ms: p50 {latency['p50']} | p95 {latency['p95']} | p99 {latency['p99']} | "
         f"max {latency['max']}"
     )
-    if res.get("samples"):
+    if "cpu_avg_pct" in res:
         print(
-            f"  CPU rata-rata {res['cpu_avg_pct']}% (maks {res['cpu_max_pct']}%), "
+            f"  CPU {res['cpu_ms_per_request']} ms per request, rata-rata {res['cpu_avg_pct']}% "
+            f"({res['cpu_seconds']} detik CPU dari cgroup), "
             f"RAM maks {res['mem_max_mib']} MiB ({res['samples']} sampel docker stats)"
         )
 
@@ -266,10 +299,16 @@ def compare(first: Path, second: Path) -> None:
         ("P50 (ms)", a["latency_ms"]["p50"], b["latency_ms"]["p50"], False),
         ("P95 (ms)", a["latency_ms"]["p95"], b["latency_ms"]["p95"], False),
         (
-            "CPU rata-rata (%)",
+            "CPU per request (ms)",
+            a["resources"].get("cpu_ms_per_request"),
+            b["resources"].get("cpu_ms_per_request"),
+            False,
+        ),
+        (
+            "CPU rata-rata selama uji (%)",
             a["resources"].get("cpu_avg_pct"),
             b["resources"].get("cpu_avg_pct"),
-            False,
+            None,
         ),
         (
             "RAM maks (MiB)",
