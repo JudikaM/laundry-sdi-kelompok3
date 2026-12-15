@@ -2,7 +2,7 @@
 
 **Pencatatan Laundry: Rilis, Pemantauan, dan Pemulihan yang Dapat Diulang**
 
-Kelompok 3: Judika Marpaung (**[ISI NIM]**), Paulus Firal Ohoiwutun (**[ISI NIM]**)
+Kelompok 3: Judika Marpaung (2314000021), Paulus Firal Ohoiwutun (2314000004)
 Repositori: https://github.com/JudikaM/laundry-sdi-kelompok3 (publik)
 Tag rilis: `v1.0.0`, `v1.1.0` **[ISI setelah demo]** · Commit final: **[ISI]**
 
@@ -165,14 +165,14 @@ dengan RAM 8 GB ke atas.
 
 | Anggota | Kontribusi | Bukti |
 |---|---|---|
-| Judika Marpaung | **[ISI]** | **[ISI: commit, PR #1, tag, run workflow]** |
-| Paulus Firal Ohoiwutun | **[ISI]** | **[ISI: review/merge PR #2, issue, artefak]** |
+| Judika Marpaung | Aplikasi v1.0.0 dan tes; Dockerfile dan Compose; skrip operasional; workflow CI/Release/Promote/Rollback; pemasangan runner self-hosted; rilis dan promosi v1.0.0; persiapan v1.1.0; eksperimen kinerja dan empat drill; runbook; draf laporan | 19 commit; PR #1 (v1.1.0) dan PR #2 (bukti); tag `v1.0.0`; run Release 49416943964, Promote 49417327105, Rollback 49442951294 |
+| Paulus Firal Ohoiwutun | Audit kelengkapan README; panduan penyiapan pipeline dan runner GitHub; panduan backup, restore, dan benchmark; catatan penggunaan AI untuk pekerjaannya | Commit `1075edc` (README +57 baris, `docs/AI_USAGE.md`); **[ISI: review/merge PR #2 dan kontribusi lain setelah dikerjakan]** |
 
 **Penggunaan AI.** Kelompok memakai Claude Code untuk membantu membuat kerangka aplikasi, tes,
 container, skrip operasional, workflow, dokumen, serta menjalankan pengujian, drill, dan
-eksperimen. Rinciannya per tanggal ada di `docs/AI_USAGE.md`. Anggota tetap bertanggung jawab
-menjelaskan, menguji ulang, dan mengubah hasilnya. **[ISI: siapa memeriksa bagian mana dan
-bagaimana caranya]**
+eksperimen, serta GitHub Copilot di VS Code untuk mengaudit kelengkapan README. Rinciannya per
+tanggal ada di `docs/AI_USAGE.md`. Anggota tetap bertanggung jawab menjelaskan, menguji ulang,
+dan mengubah hasilnya.
 
 ---
 
