@@ -34,7 +34,7 @@ def test_total_dibulatkan_ke_rupiah_terdekat(client):
 
 @pytest.mark.parametrize(
     ("berat_kg", "layanan_kode", "total_harga"),
-    [(0.1, "SS", 500), (49.9, "SS", 249500)],
+    [(0.1, "SS", 500), (49.9, "SS", 249500), (50.0, "SS", 250000)],
 )
 def test_total_order_pada_batas_berat(client, berat_kg, layanan_kode, total_harga):
     order = create_order(client, layanan_kode=layanan_kode, berat_kg=berat_kg).json()
