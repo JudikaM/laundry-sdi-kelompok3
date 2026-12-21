@@ -75,6 +75,7 @@ tercatat pada PR #2 dan detailnya ada di `docs/eksperimen-kinerja.md` pada PR te
 
 - Selesaikan konflik dan minta review manusia untuk PR #2 dan PR #4; jangan menyetujui atau
   menggabungkan PR tanpa membaca perubahan dan memastikan CI terkini lulus.
-- Lengkapi bagian `[ISI]` pada draf laporan, siapkan screenshot yang diminta, dan rekam demo
-  cadangan 5-7 menit. Bukti rekaman dan hasil dari environment kelompok harus dibuat oleh anggota,
-  bukan direka dari dokumentasi.
+- Draf laporan dan dua screenshot dashboard tersedia di `docs/laporan/`; naskah rekaman 5-7 menit
+  ada di `docs/runbook/recording-script.md`. Kode/bunyi CPMK resmi masih perlu dicocokkan dengan RPS,
+  lalu anggota perlu merekam demo dari environment kelompok dan menautkan file rekamannya. Bukti
+  rekaman dan hasil dari environment kelompok harus dibuat anggota, bukan direka dari dokumentasi.
