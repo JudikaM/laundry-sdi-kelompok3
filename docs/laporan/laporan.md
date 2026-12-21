@@ -6,13 +6,12 @@ Kelompok 3: Judika Marpaung (2314000021), Paulus Firal Ohoiwutun (2314000004)
 Repositori: https://github.com/JudikaM/laundry-sdi-kelompok3 (publik)
 Tag rilis: `v1.0.0` (commit `bbd0e4a`), `v1.1.0` (commit `8a653f7`) · Commit final: `8a653f7`
 
-> Ringkasan ini memakai bukti di repositori (folder `results/` dan tautan workflow). Kode dan
-> bunyi CPMK perlu dicocokkan dengan RPS resmi sebelum laporan dikumpulkan; panduan lokal yang
-> tersedia tidak memuat daftar CPMK.
+> Pemetaan berikut menghubungkan pekerjaan proyek dengan area Software Deployment and
+> Implementation. Kode CPMK tidak dicantumkan karena daftar CPMK resmi tidak tersedia.
 
 ---
 
-## 1. Ringkasan dan pemetaan RPS
+## 1. Ringkasan dan pemetaan area SDI
 
 Kelompok 3 membangun aplikasi web Pencatatan Laundry dengan dua entitas (`layanan` dari seed dan
 `orders`) dan tiga layar: Buat Order, Daftar Order, dan Ringkasan. Status order hanya boleh maju
