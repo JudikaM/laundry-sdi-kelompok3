@@ -3,9 +3,28 @@
 Dokumen tugas meminta artefak yang belum diuji diberi label **rencana**, dan setiap klaim
 deployment, rollback, atau restore punya bukti sebelum dan sesudah.
 
+## Status terbaru (22 Desember 2026)
+
+- Rilis resmi v1.1.0 sudah berjalan. PR #1 di-merge, tag `v1.1.0` menunjuk commit `8a653f7`,
+  Release run [49475833082](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49475833082)
+  dan Promote run [49476194688](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49476194688).
+  Catatan bukti dan digest ada pada PR #2.
+- Bukti benchmark, empat drill, runbook, dan draf laporan tersedia pada
+  [PR #2](https://github.com/JudikaM/laundry-sdi-kelompok3/pull/2), tetapi PR belum di-merge,
+  belum memiliki review, dan GitHub menandainya memiliki konflik (`mergeable_state: dirty`).
+  Check run yang tersedia untuk PR tersebut lulus; konflik tetap perlu diselesaikan sebelum
+  perubahan dapat masuk ke `main`.
+- Perbaikan quality gates CI ada pada
+  [PR #4](https://github.com/JudikaM/laundry-sdi-kelompok3/pull/4). Check run lint, tes, dan
+  validasi build Docker lulus, tetapi PR masih terbuka dan berkonflik.
+- PR #7 untuk tes batas maksimum 50 kg sudah di-merge; PR tersebut dibuat oleh akun Paulusfiral.
+- Validasi lokal pada branch `paulus/tes-batas-50kg`: `ruff check .` dan `ruff format --check .`
+  lulus; `pytest -q` menghasilkan 70 tes lulus dengan plugin pytest global dinonaktifkan.
+  Validasi ini memakai Python 3.12, bukan Python 3.13 yang menjadi target proyek.
+
 ## Pipeline rilis v1.0.0 (sudah berjalan, 15 Desember 2026)
 
-Repositori private: https://github.com/JudikaM/laundry-sdi-kelompok3
+Repositori publik: https://github.com/JudikaM/laundry-sdi-kelompok3
 
 | Tahap | Bukti |
 |---|---|
@@ -49,12 +68,13 @@ mengambil ulang GIL untuk setiap baris. Dengan 10 thread, setiap baris memicu pe
 | `GROUP BY status` (rencana v1.1.0) | 0,01 detik |
 | v1.0.0 dengan 10 proses (bukan thread) | 0,13 detik |
 
-Eksperimen resmi (baseline v1.0.0 vs v1.1.0 dari image pipeline) belum dijalankan.
+Eksperimen resmi v1.0.0 vs v1.1.0 dengan image pipeline sudah dijalankan; ringkasan hasilnya
+tercatat pada PR #2 dan detailnya ada di `docs/eksperimen-kinerja.md` pada PR tersebut.
 
-## Rencana (belum diuji)
+## Yang masih perlu dilakukan
 
-- Rilis v1.1.0 (filter status + ringkasan `GROUP BY` dan index) lewat pipeline.
-- Empat drill dengan image dari pipeline, beserta bukti dan postmortem.
-- Eksperimen kinerja resmi dan laporan biaya.
-- Runbook rilis, rollback, backup/restore, troubleshooting; laporan maksimal 6 halaman; rekaman cadangan.
-- Akses dosen ke repositori private (undang sebagai collaborator).
+- Selesaikan konflik dan minta review manusia untuk PR #2 dan PR #4; jangan menyetujui atau
+  menggabungkan PR tanpa membaca perubahan dan memastikan CI terkini lulus.
+- Lengkapi bagian `[ISI]` pada draf laporan, siapkan screenshot yang diminta, dan rekam demo
+  cadangan 5-7 menit. Bukti rekaman dan hasil dari environment kelompok harus dibuat oleh anggota,
+  bukan direka dari dokumentasi.
