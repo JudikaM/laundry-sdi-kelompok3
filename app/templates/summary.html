@@ -1,20 +1,63 @@
 {% extends "base.html" %}
 {% block title %}Ringkasan{% endblock %}
 {% block content %}
-<h1>Ringkasan order</h1>
-<div class="stats">
-  {% for item in summary.per_status %}
-  <div class="card stat">
-    <div class="stat-label"><span class="status status-{{ item.status }}">{{ item.status }}</span></div>
-    <div class="stat-value">{{ item.jumlah }}</div>
-    <div class="stat-sub">{{ item.berat_kg | kg }} · {{ item.total_harga | rupiah }}</div>
+{% set total = summary.total_order %}
+<div class="page-head">
+  <div>
+    <h1>Ringkasan order</h1>
+    <p>Jumlah order per status, beserta total berat dan nilai order di status tersebut.</p>
   </div>
-  {% endfor %}
-  <div class="card stat">
-    <div class="stat-label">Total order</div>
-    <div class="stat-value">{{ summary.total_order }}</div>
-    <div class="stat-sub">{{ summary.total_berat_kg | kg }} · {{ summary.total_harga | rupiah }}</div>
-  </div>
+  <a class="button" href="/orders/new">Buat order</a>
 </div>
-<p class="muted">Jumlah order per status, beserta total berat dan nilai order di status tersebut.</p>
+
+{% if total %}
+{% set sebaran = [] %}
+{% for item in summary.per_status %}{% set _ = sebaran.append(item.status ~ ' ' ~ ((item.jumlah / total * 100) | round | int) ~ '%') %}{% endfor %}
+<section class="card" aria-labelledby="judul-sebaran">
+  <h2 id="judul-sebaran">Sebaran status</h2>
+  <div class="distribution" role="img" aria-label="Sebaran status: {{ sebaran | join(', ') }}">
+    {% for item in summary.per_status %}{% if item.jumlah %}<span class="bar-{{ item.status }}" style="width: {{ item.jumlah / total * 100 }}%"></span>{% endif %}{% endfor %}
+  </div>
+  <div class="table-wrap">
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th scope="col">Status</th><th scope="col" class="num">Jumlah</th><th scope="col">Porsi</th>
+          <th scope="col" class="num">Total berat</th><th scope="col" class="num">Total nilai</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in summary.per_status %}
+        {% set pct = (item.jumlah / total * 100) | round | int %}
+        <tr>
+          <td><a class="status status-{{ item.status }}" href="/orders?status={{ item.status }}">{{ item.status | capitalize }}</a></td>
+          <td class="num">{{ item.jumlah }}</td>
+          <td class="share">
+            <div class="share-bar" aria-hidden="true">
+              <span class="track"><span class="fill bar-{{ item.status }}" style="width: {{ pct }}%"></span></span>
+              <span class="pct">{{ pct }}%</span>
+            </div>
+            <span class="visually-hidden">{{ pct }} persen</span>
+          </td>
+          <td class="num">{{ item.berat_kg | kg }}</td>
+          <td class="num">{{ item.total_harga | rupiah }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Total order</td><td class="num">{{ total }}</td><td></td>
+          <td class="num">{{ summary.total_berat_kg | kg }}</td><td class="num">{{ summary.total_harga | rupiah }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+{% else %}
+<div class="card empty">
+  <strong>Belum ada order untuk diringkas.</strong>
+  Ringkasan terisi otomatis begitu order pertama dibuat. <a href="/orders/new">Buat order</a>.
+  <p class="visually-hidden">Total order 0</p>
+</div>
+{% endif %}
 {% endblock %}

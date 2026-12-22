@@ -23,6 +23,7 @@ from pydantic import ValidationError
 from app import db, repository, services
 from app.config import Settings
 from app.domain import (
+    STATUSES,
     BusinessRuleError,
     DomainError,
     InvalidInputError,
@@ -39,7 +40,7 @@ from app.observability import (
     log_event,
     setup_logging,
 )
-from app.schemas import OrderCreate, StatusUpdate
+from app.schemas import OrderCreate, StatusOrder, StatusUpdate
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -65,6 +66,16 @@ def friendly_errors(exc: ValidationError) -> list[str]:
         if message not in messages:
             messages.append(message)
     return messages
+
+
+def field_errors(exc: ValidationError) -> dict[str, str]:
+    """Pesan per kolom, ditampilkan tepat di bawah kolom yang salah."""
+    errors: dict[str, str] = {}
+    for error in exc.errors():
+        field = str(error["loc"][0]) if error.get("loc") else ""
+        if field in FIELD_MESSAGES:
+            errors.setdefault(field, FIELD_MESSAGES[field])
+    return errors
 
 
 def get_conn(request: Request) -> Iterator[sqlite3.Connection]:
@@ -195,10 +206,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
     def dashboard(request: Request):
         if not check_ops_token(request, settings.ops_token):
-            return HTMLResponse(
-                "<h1>401</h1><p>Buka dengan <code>/dashboard?token=OPS_TOKEN</code>.</p>",
-                status_code=401,
-            )
+            context = {
+                "title": "Butuh token monitoring",
+                "message": "Dashboard dan /metrics hanya bisa dibuka dengan OPS_TOKEN milik "
+                "environment ini. Token tidak ada di URL atau tidak cocok.",
+                "kode": 401,
+            }
+            # Perintah ops.py hanya ada untuk environment server (staging/production/drill).
+            if settings.app_env in ("staging", "production", "drill"):
+                context["hint"] = "Cetak URL lengkap dari laptop kelompok, lalu buka hasilnya:"
+                context["hint_code"] = f"python scripts/ops.py dashboard {settings.app_env}"
+            return render(request, "error.html", context, status_code=401)
         return templates.TemplateResponse(
             request, "dashboard.html", {"token": request.query_params.get("token", "")}
         )
@@ -213,8 +231,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return services.create_order(conn, payload, settings)
 
     @app.get("/api/orders", tags=["api"])
-    def api_list_orders(conn: Conn):
-        return services.list_orders(conn)
+    def api_list_orders(conn: Conn, status: StatusOrder | None = None):
+        """100 order terbaru; ?status=diterima|diproses|selesai untuk filter (v1.1.0)."""
+        return services.list_orders(conn, status)
 
     @app.get("/api/orders/{order_id}", tags=["api"])
     def api_get_order(order_id: int, conn: Conn):
@@ -236,10 +255,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         created: int | None = None,
         updated: int | None = None,
         error: str | None = None,
+        status_filter: str | None = None,
         status_code: int = 200,
     ):
         context = {
-            "orders": services.list_orders(conn),
+            "orders": services.list_orders(conn, status_filter),
+            "summary": services.summary(conn),
+            "status_filter": status_filter,
             "created": created,
             "updated": updated,
             "error": error,
@@ -252,7 +274,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/orders/new", response_class=HTMLResponse, include_in_schema=False)
     def page_new_order(request: Request, conn: Conn):
-        context = {"layanan": repository.list_layanan(conn), "form": {}, "errors": []}
+        context = {
+            "layanan": repository.list_layanan(conn),
+            "form": {},
+            "errors": [],
+            "field_errors": {},
+        }
         return render(request, "order_new.html", context, active="new")
 
     @app.post("/orders", response_class=HTMLResponse, include_in_schema=False)
@@ -273,37 +300,71 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             order = services.create_order(conn, OrderCreate.model_validate(form), settings)
         except ValidationError as exc:
             context["errors"] = friendly_errors(exc)
+            context["field_errors"] = field_errors(exc)
             return render(request, "order_new.html", context, status_code=422, active="new")
         except InvalidInputError as exc:
             context["errors"] = [str(exc)]
+            context["field_errors"] = {"layanan_kode": str(exc)}
             return render(request, "order_new.html", context, status_code=422, active="new")
         except SimulatedFaultError as exc:
-            context = {"title": "Layanan sedang terganggu", "message": str(exc), "simulasi": True}
+            # Isian pengguna disimpan supaya bisa dikirim ulang tanpa mengetik lagi.
+            nama_layanan = {item["kode"]: item["nama"] for item in context["layanan"]}
+            context = {
+                "retry_layanan": nama_layanan.get(layanan_kode, layanan_kode),
+                "title": "Order belum tersimpan",
+                "message": str(exc),
+                "hint": "Isian kamu masih tersimpan di halaman ini. Coba simpan lagi setelah "
+                "gangguan selesai.",
+                "simulasi": True,
+                "kode": 503,
+                "retry_form": form,
+            }
             return render(request, "error.html", context, status_code=503)
         return RedirectResponse(f"/orders?created={order['id']}", status_code=303)
 
     @app.get("/orders", response_class=HTMLResponse, include_in_schema=False)
     def page_orders(
-        request: Request, conn: Conn, created: int | None = None, updated: int | None = None
+        request: Request,
+        conn: Conn,
+        created: int | None = None,
+        updated: int | None = None,
+        status: str | None = None,
     ):
-        return orders_page(request, conn, created=created, updated=updated)
+        if status and status not in STATUSES:
+            return orders_page(
+                request, conn, error=f"Filter status '{status}' tidak dikenal.", status_code=422
+            )
+        return orders_page(
+            request, conn, created=created, updated=updated, status_filter=status or None
+        )
 
     @app.post("/orders/{order_id}/status", response_class=HTMLResponse, include_in_schema=False)
     def page_change_status(
-        request: Request, order_id: int, conn: Conn, status: Annotated[str, Form()] = ""
+        request: Request,
+        order_id: int,
+        conn: Conn,
+        status: Annotated[str, Form()] = "",
+        filter_status: Annotated[str, Form()] = "",
     ):
+        # Setelah mengubah status, kembali ke daftar dengan filter yang sama.
+        back = filter_status if filter_status in STATUSES else None
         try:
             target = StatusUpdate.model_validate({"status": status}).status
             services.change_status(conn, order_id, target)
         except ValidationError:
             return orders_page(
-                request, conn, error=f"Status '{status}' tidak dikenal.", status_code=422
+                request,
+                conn,
+                error=f"Status '{status}' tidak dikenal.",
+                status_filter=back,
+                status_code=422,
             )
         except NotFoundError as exc:
-            return orders_page(request, conn, error=str(exc), status_code=404)
+            return orders_page(request, conn, error=str(exc), status_filter=back, status_code=404)
         except BusinessRuleError as exc:
-            return orders_page(request, conn, error=str(exc), status_code=409)
-        return RedirectResponse(f"/orders?updated={order_id}", status_code=303)
+            return orders_page(request, conn, error=str(exc), status_filter=back, status_code=409)
+        suffix = f"&status={back}" if back else ""
+        return RedirectResponse(f"/orders?updated={order_id}{suffix}", status_code=303)
 
     @app.get("/summary", response_class=HTMLResponse, include_in_schema=False)
     def page_summary(request: Request, conn: Conn):

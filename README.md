@@ -6,6 +6,7 @@ dibangun, dirilis, dipantau, dan dipulihkan secara otomatis dan berulang.
 **Anggota:** Judika Marpaung dan Paulus Firal Ohoiwutun.
 
 > Status setiap bagian (sudah diuji atau masih rencana) ada di [docs/status.md](docs/status.md).
+> Perubahan antarversi ada di [CHANGELOG.md](CHANGELOG.md).
 > Penggunaan AI dicatat di [docs/AI_USAGE.md](docs/AI_USAGE.md).
 
 ## Fitur bisnis
@@ -13,7 +14,7 @@ dibangun, dirilis, dipantau, dan dipulihkan secara otomatis dan berulang.
 | Layar | Isi |
 |---|---|
 | Buat Order (`/orders/new`) | Nama pelanggan, layanan (dari seed), berat. Total harga dihitung server. |
-| Daftar Order (`/orders`) | 100 order terbaru dan tombol ubah status. |
+| Daftar Order (`/orders`) | 100 order terbaru, filter per status beserta jumlahnya, dan tombol ubah status. |
 | Ringkasan (`/summary`) | Jumlah order, total berat, dan nilai per status. |
 
 - **Entitas:** `layanan` (seed: Cuci Kering Rp6.000/kg, Cuci Setrika Rp8.000/kg, Setrika Saja
@@ -170,7 +171,7 @@ orang luar yang mengubah file di `.github/workflows/`.
 | `GET /version` | Versi, commit, image, environment |
 | `GET /metrics` | Metrik + status alert (header `X-Ops-Token`) |
 | `GET /dashboard?token=...` | Dashboard monitoring (cetak URL: `python scripts/ops.py dashboard staging`) |
-| `/api/layanan`, `/api/orders`, `/api/orders/{id}`, `/api/orders/{id}/status`, `/api/summary` | API JSON |
+| `/api/layanan`, `/api/orders[?status=...]`, `/api/orders/{id}`, `/api/orders/{id}/status`, `/api/summary` | API JSON |
 | `/docs` | Dokumentasi API otomatis (OpenAPI) |
 
 ## Observability
