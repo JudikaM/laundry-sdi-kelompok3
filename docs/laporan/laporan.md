@@ -168,7 +168,7 @@ dengan RAM 8 GB ke atas.
 
 | Anggota | Kontribusi | Bukti |
 |---|---|---|
-| Judika Marpaung | Aplikasi v1.0.0 dan tes; Dockerfile dan Compose; skrip operasional; workflow CI/Release/Promote/Rollback; pemasangan runner self-hosted; rilis dan promosi v1.0.0 dan v1.1.0; eksperimen kinerja dan empat drill; runbook; draf laporan | 26 commit (di luar merge); PR #1 (v1.1.0) dan PR #2 (bukti); tag `v1.0.0` dan `v1.1.0`; run Release 49416943964 dan 49475833082, Promote 49417327105 dan 49476194688, Rollback 49442951294 |
+| Judika Marpaung | Aplikasi v1.0.0 dan tes; Dockerfile dan Compose; skrip operasional; workflow CI/Release/Promote/Rollback; pemasangan runner self-hosted; rilis dan promosi v1.0.0 dan v1.1.0; eksperimen kinerja dan empat drill; runbook; draf laporan | 27 commit (di luar merge); PR #1 (v1.1.0) dan PR #2 (bukti); tag `v1.0.0` dan `v1.1.0`; run Release 49416943964 dan 49475833082, Promote 49417327105 dan 49476194688, Rollback 49442951294 |
 | Paulus Firal Ohoiwutun | Audit kelengkapan README; panduan penyiapan pipeline dan runner GitHub; panduan backup, restore, dan benchmark; tes batas berat order; penguatan CI; pembaruan status proyek dan naskah rekaman; catatan penggunaan AI untuk pekerjaannya | Commit `1075edc` (README +57 baris, `docs/AI_USAGE.md`) dan `9cf4dc8`; PR #7 (tes 50 kg, issue #6); PR #4 (CI, issue #5); branch `paulus/status-rapikan`; semuanya sudah di-merge |
 
 **Penggunaan AI.** Kelompok memakai Claude Code untuk membantu membuat kerangka aplikasi, tes,

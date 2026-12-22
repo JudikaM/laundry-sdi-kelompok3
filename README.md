@@ -5,7 +5,7 @@ dibangun, dirilis, dipantau, dan dipulihkan secara otomatis dan berulang.
 
 **Anggota:** Judika Marpaung dan Paulus Firal Ohoiwutun.
 
-> Status setiap bagian (sudah diuji atau masih rencana) ada di [docs/status.md](docs/status.md).
+> Hasil pengujian dan bukti rilis ada di [docs/laporan/laporan.md](docs/laporan/laporan.md) dan [docs/drill.md](docs/drill.md).
 > Perubahan antarversi ada di [CHANGELOG.md](CHANGELOG.md).
 > Penggunaan AI dicatat di [docs/AI_USAGE.md](docs/AI_USAGE.md).
 
