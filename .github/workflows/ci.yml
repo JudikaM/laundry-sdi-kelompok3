@@ -68,7 +68,8 @@ jobs:
 
   container-build:
     name: Validasi build Docker
-    if: github.event_name != 'workflow_call'
+    # Workflow yang dipanggil memakai konteks pemanggilnya, jadi saat Release nilainya "Release".
+    if: github.workflow == 'CI'
     needs: [lint, test]
     runs-on: ubuntu-latest
     timeout-minutes: 20
