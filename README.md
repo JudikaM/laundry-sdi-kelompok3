@@ -28,9 +28,9 @@ dibangun, dirilis, dipantau, dan dipulihkan secara otomatis dan berulang.
 
 ```mermaid
 flowchart LR
-  dev[Push / tag v*.*.*] --> ci[GitHub Actions<br/>lint + tes]
-  ci --> build[Build image<br/>tag versi + sha]
-  build --> ghcr[(GHCR<br/>image@sha256)]
+  dev[Push / pull request] --> ci[CI<br/>lint + tes + validasi build image]
+  tag[Push tag vX.Y.Z] --> release[Release<br/>tes + build image]
+  release --> ghcr[(GHCR<br/>image@sha256)]
   ghcr --> runner[Runner self-hosted<br/>di laptop]
   runner --> stg[staging :8081<br/>volume sendiri]
   runner -- persetujuan PROMOTE<br/>digest sama --> prod[production demo :8080<br/>volume sendiri]
@@ -98,7 +98,9 @@ Konfigurasi asli tidak pernah masuk git. Template-nya ada di [deploy/env/](deplo
 
 ## Alur rilis
 
-1. **Push / pull request** menjalankan workflow [CI](.github/workflows/ci.yml): `ruff` dan `pytest`.
+1. **Push / pull request** menjalankan workflow [CI](.github/workflows/ci.yml): pemeriksaan lint
+   dan format dengan `ruff`, tes `pytest`, lalu validasi build image Docker tanpa publish. CI juga
+   dapat dijalankan manual dari tab Actions.
 2. **Tag `vX.Y.Z`** menjalankan workflow [Release](.github/workflows/release.yml):
    1. tes dijalankan lagi sebagai gerbang (tes gagal menghentikan rilis);
    2. image dibangun lalu di-push ke GHCR dengan tag `X.Y.Z` dan `sha-<commit>`;
