@@ -1,0 +1,90 @@
+{
+    "generated_at":  "2026-12-15T02:00:33+00:00",
+    "status":  "OK",
+    "fault_mode":  null,
+    "window_seconds":  300,
+    "window":  {
+                   "requests_total":  34,
+                   "client_errors_4xx":  0,
+                   "valid_requests":  34,
+                   "server_errors_5xx":  0,
+                   "success_rate":  1.0,
+                   "error_rate":  0.0,
+                   "p50_ms":  13.747,
+                   "p95_ms":  26.456,
+                   "throughput_rps":  1.116
+               },
+    "thresholds":  {
+                       "min_samples":  10,
+                       "error_rate":  0.05,
+                       "p95_ms":  500.0,
+                       "stale_after_seconds":  120
+                   },
+    "alerts":  [
+                   {
+                       "rule":  "HIGH_ERROR_RATE",
+                       "description":  "error 5xx / request valid",
+                       "state":  "OK",
+                       "value":  0.0,
+                       "threshold":  0.05,
+                       "since":  "2026-12-15T02:00:28+00:00"
+                   },
+                   {
+                       "rule":  "HIGH_LATENCY_P95",
+                       "description":  "P95 latency request valid (ms)",
+                       "state":  "OK",
+                       "value":  26.456,
+                       "threshold":  500.0,
+                       "since":  "2026-12-15T02:00:28+00:00"
+                   }
+               ],
+    "routes":  [
+                   {
+                       "route":  "GET /api/layanan",
+                       "requests":  1,
+                       "client_errors_4xx":  0,
+                       "server_errors_5xx":  0,
+                       "p95_ms":  5.105
+                   },
+                   {
+                       "route":  "GET /api/orders/{order_id}",
+                       "requests":  1,
+                       "client_errors_4xx":  0,
+                       "server_errors_5xx":  0,
+                       "p95_ms":  6.612
+                   },
+                   {
+                       "route":  "PATCH /api/orders/{order_id}/status",
+                       "requests":  1,
+                       "client_errors_4xx":  0,
+                       "server_errors_5xx":  0,
+                       "p95_ms":  13.879
+                   },
+                   {
+                       "route":  "POST /api/orders",
+                       "requests":  31,
+                       "client_errors_4xx":  0,
+                       "server_errors_5xx":  0,
+                       "p95_ms":  26.456
+                   }
+               ],
+    "recent_errors":  [
+
+                      ],
+    "last_request_at":  "2026-12-15T02:00:27+00:00",
+    "started_at":  "2026-12-15T02:00:03+00:00",
+    "lifetime":  {
+                     "requests":  34
+                 },
+    "definitions":  {
+                        "window":  "sliding window 300 detik terakhir, disimpan di memori proses (mulai dari nol lagi saat container diganti)",
+                        "cakupan":  "hanya route bisnis; /health, /ready, /version, /metrics, /dashboard, /docs, dan /static tidak dihitung",
+                        "request_valid":  "request bisnis selain 4xx. 4xx = kesalahan input klien, dipisah dari gangguan layanan",
+                        "success_rate":  "(request valid - 5xx) / request valid",
+                        "error_rate":  "5xx / request valid (denominator = request valid)",
+                        "p95":  "nearest-rank: urutkan durasi request valid, ambil elemen ke-ceil(0.95 x n); durasi diukur di server dari request masuk sampai respons selesai",
+                        "alert":  "HIGH_ERROR_RATE bila error_rate \u003e 5%; HIGH_LATENCY_P95 bila P95 \u003e 500 ms; keduanya hanya dinilai bila request valid \u003e= 10",
+                        "insufficient_data":  "request valid di window kurang dari 10",
+                        "stale":  "tidak ada request bisnis dalam 120 detik terakhir"
+                    }
+}

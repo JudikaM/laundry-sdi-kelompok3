@@ -128,12 +128,16 @@ cd $env:USERPROFILE\actions-runner-laundry
 ```
 
 Runner sengaja dijalankan sebagai user yang sedang login (bukan Windows service) karena butuh
-akses ke Docker Desktop dan Python milik user tersebut. Repositori dibuat private karena runner
-self-hosted di repo public bisa dipakai pull request dari fork untuk menjalankan kode di laptop.
+akses ke Docker Desktop dan Python milik user tersebut. Repositori ini publik. Supaya pull request
+dari fork tidak bisa menjalankan kode di laptop lewat runner self-hosted, setelan Actions
+mewajibkan persetujuan pemilik untuk workflow dari **semua** kontributor luar
+(`fork-pr-contributor-approval = all_external_contributors`). Jangan menyetujui run dari PR
+orang luar yang mengubah file di `.github/workflows/`.
 
 ### Menyiapkan pipeline GitHub
 
-1. Pastikan repository tetap **private**, Actions diizinkan, dan workflow di
+1. Pastikan Actions diizinkan, persetujuan workflow PR fork disetel untuk semua kontributor luar
+   (Settings → Actions → General), dan workflow di
    `.github/workflows/` tidak dinonaktifkan. Workflow memakai `GITHUB_TOKEN` bawaan dengan
    permission yang ditentukan di masing-masing workflow; tidak perlu menambahkan token GHCR
    sebagai secret.

@@ -1,0 +1,10 @@
+{
+    "normal":  "2026-12-15T01:59:11Z",
+    "injeksi_fault":  "2026-12-15T01:59:18Z",
+    "diagnosis":  "2026-12-15T01:59:29Z",
+    "alert_firing":  "2026-12-15T01:59:26.660+00:00",
+    "rollback_dimulai":  "2026-12-15T01:59:30Z",
+    "rollback_selesai":  "2026-12-15T02:00:23Z",
+    "rollback_run":  "https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49442951294",
+    "verifikasi":  "2026-12-15T02:00:33Z"
+}

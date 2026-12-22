@@ -1,0 +1,21 @@
+[ops 08:59:18] deploy staging: versi 1.1.0, commit e1a42e2, image ghcr.io/judikam/laundry-sdi-kelompok3@sha256:2d2788a28f25c33c030dfb63db4c43c3b3e18c009d9d14f1cf61c05ceed3b32a
+[ops 08:59:18] $ docker compose -p laundry-staging -f D:\CAMPUS\Software Deployment and Implementation\UAS SDI 2314000021\compose.yaml --env-file C:\Users\NBN0C\.laundry-deploy\state\staging\compose.env up -d --no-build --remove-orphans
+python :  Container laundry-staging-app-1 Recreate 
+At C:\Users\NBN0C\AppData\Local\Temp\claude\s\161285610554\scratchpad\drill2.ps1:28 char:1
++ python scripts/ops.py deploy staging --image current --set FAULT_MODE ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container laun...app-1 Recreate :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container laundry-staging-app-1 Recreated 
+ Container laundry-staging-app-1 Starting 
+ Container laundry-staging-app-1 Started 
+Smoke test http://127.0.0.1:8081: GAGAL
+  [OK   ] health      HTTP 200  request_id=6ccb9c35bbba44d090e031cce308179e
+  [OK   ] ready       HTTP 200  request_id=0859565f38114483862c50ccdf37c763
+  [OK   ] version     HTTP 200  request_id=d30b608edd0849f4919c5e2045ec682c
+  [OK   ] layanan     HTTP 200  request_id=acb6f18d48e64d258f5a978a88e72c43
+  [GAGAL] buat_order  HTTP 503  request_id=3dcbc65166344a45a39f1d77e2a9f45d
+          detail: {"detail": "SIMULASI gangguan: pembuatan order sengaja digagalkan (FAULT_MODE=order_503).", "request_id": "3dcbc65166344a45a39f1d77e2a9f45d", "simulasi": true}
+[ops 08:59:22] hasil #4 deploy staging: FAILED | versi 1.1.0 | commit e1a42e2 | digest 2d2788a28f25 | siap 1.53 s | downtime 2162 ms
+[ops 08:59:22] GAGAL: deploy staging gagal (deployment #4: smoke test gagal)
