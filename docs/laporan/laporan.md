@@ -4,10 +4,7 @@
 
 Kelompok 3: Judika Marpaung (2314000021), Paulus Firal Ohoiwutun (2314000004)
 Repositori: https://github.com/JudikaM/laundry-sdi-kelompok3 (publik)
-Tag rilis: `v1.0.0` (commit `bbd0e4a`), `v1.1.0` (commit `8a653f7`) · Commit final: `8a653f7`
-
-> Draf. Bagian bertanda **[ISI]** dilengkapi anggota sebelum dikumpulkan. Semua angka berasal
-> dari bukti di repositori (folder `results/` dan link workflow).
+Tag rilis: `v1.0.0` (commit `bbd0e4a`), `v1.1.0` (commit `8a653f7`) · Commit final: commit terakhir di `main`
 
 ---
 
@@ -21,13 +18,13 @@ membuktikan bahwa aplikasi dapat dibangun, dirilis, dipantau, dan dipulihkan sec
 berulang: pipeline GitHub Actions, image container dengan digest yang dipromosikan dari staging
 ke production demo, observability, empat drill gangguan, dan eksperimen kinerja.
 
-| Capaian RPS / CPMK | Bukti di proyek |
+| Area capaian RPS | Bukti di proyek |
 |---|---|
-| **[ISI: kode dan bunyi CPMK]** pipeline CI/CD | Workflow CI, Release, Promote, Rollback di `.github/workflows/`; run Release v1.0.0 |
-| **[ISI]** container dan pengelolaan environment | `Dockerfile` non-root, `compose.yaml`, tiga environment terpisah |
-| **[ISI]** monitoring dan observability | `/health`, `/ready`, `/version`, `/metrics`, dashboard, log JSON + span |
-| **[ISI]** keandalan dan pemulihan | Rollback image + konfigurasi, backup/restore, empat drill, postmortem |
-| **[ISI]** evaluasi kinerja dan biaya | Eksperimen v1.0.0 vs v1.1.0, laporan biaya |
+| Otomasi CI/CD | Workflow CI, Release, Promote, Rollback di `.github/workflows/`; run Release v1.0.0 dan v1.1.0 |
+| Container dan environment | `Dockerfile` non-root, `compose.yaml`, tiga environment terpisah |
+| Monitoring dan observability | `/health`, `/ready`, `/version`, `/metrics`, dashboard, log JSON + span |
+| Keandalan dan pemulihan | Rollback image + konfigurasi, backup/restore, empat drill, postmortem |
+| Evaluasi kinerja dan biaya | Eksperimen v1.0.0 vs v1.1.0 dan perhitungan biaya |
 
 ## 2. Arsitektur dan keputusan desain
 
@@ -60,7 +57,8 @@ HIGH 5), dan tidak ada CRITICAL. SBOM berisi 124 komponen.
 
 Alur yang berjalan:
 
-1. Push atau pull request menjalankan workflow CI: `ruff` (pemeriksaan kode) dan `pytest`.
+1. Push atau pull request menjalankan workflow CI: `ruff` (pemeriksaan kode), `pytest`, lalu
+   validasi build image tanpa publish.
 2. Tag `vX.Y.Z` menjalankan workflow Release. Tes dijalankan lagi sebagai gerbang; bila gagal,
    build dan deploy dilewati.
 3. Image dibangun dan dipublikasikan ke GHCR dengan tag versi dan `sha-<commit>`; digest dicatat
@@ -71,8 +69,8 @@ Alur yang berjalan:
 5. Persetujuan rilis dilakukan dengan menjalankan workflow Promote dan mengetik `PROMOTE`. Image
    dengan digest yang sama di-deploy ke production demo, diuji, dan di-rollback bila gagal.
 
-**Tes.** v1.0.0 memiliki 57 tes otomatis (v1.1.0: 67). Tes mencakup transaksi sukses, input tidak
-valid (berat 0/negatif/lebih dari 50 kg, nama kosong, layanan tidak ada, harga dikirim klien),
+**Tes.** v1.0.0 memiliki 57 tes otomatis, v1.1.0 memiliki 67, dan `main` setelah PR #7 memiliki 70. Tes mencakup transaksi sukses, input tidak
+valid (berat 0/negatif/lebih dari 50 kg, sedangkan tepat 50 kg diterima, nama kosong, layanan tidak ada, harga dikirim klien),
 aturan bisnis perubahan status, metrik yang memisahkan 4xx dari 5xx, aturan alert,
 backup-restore, dan logika pemilihan rollback.
 
@@ -170,12 +168,13 @@ dengan RAM 8 GB ke atas.
 
 | Anggota | Kontribusi | Bukti |
 |---|---|---|
-| Judika Marpaung | Aplikasi v1.0.0 dan tes; Dockerfile dan Compose; skrip operasional; workflow CI/Release/Promote/Rollback; pemasangan runner self-hosted; rilis dan promosi v1.0.0; persiapan v1.1.0; eksperimen kinerja dan empat drill; runbook; draf laporan | 19 commit; PR #1 (v1.1.0) dan PR #2 (bukti); tag `v1.0.0`; run Release 49416943964, Promote 49417327105, Rollback 49442951294 |
-| Paulus Firal Ohoiwutun | Audit kelengkapan README; panduan penyiapan pipeline dan runner GitHub; panduan backup, restore, dan benchmark; catatan penggunaan AI untuk pekerjaannya | Commit `1075edc` (README +57 baris, `docs/AI_USAGE.md`); **[ISI: review/merge PR #2 dan kontribusi lain setelah dikerjakan]** |
+| Judika Marpaung | Aplikasi v1.0.0 dan tes; Dockerfile dan Compose; skrip operasional; workflow CI/Release/Promote/Rollback; pemasangan runner self-hosted; rilis dan promosi v1.0.0 dan v1.1.0; eksperimen kinerja dan empat drill; runbook; draf laporan | 26 commit (di luar merge); PR #1 (v1.1.0) dan PR #2 (bukti); tag `v1.0.0` dan `v1.1.0`; run Release 49416943964 dan 49475833082, Promote 49417327105 dan 49476194688, Rollback 49442951294 |
+| Paulus Firal Ohoiwutun | Audit kelengkapan README; panduan penyiapan pipeline dan runner GitHub; panduan backup, restore, dan benchmark; tes batas berat order; penguatan CI; pembaruan status proyek dan naskah rekaman; catatan penggunaan AI untuk pekerjaannya | Commit `1075edc` (README +57 baris, `docs/AI_USAGE.md`) dan `9cf4dc8`; PR #7 (tes 50 kg, issue #6); PR #4 (CI, issue #5); branch `paulus/status-rapikan`; semuanya sudah di-merge |
 
 **Penggunaan AI.** Kelompok memakai Claude Code untuk membantu membuat kerangka aplikasi, tes,
 container, skrip operasional, workflow, dokumen, serta menjalankan pengujian, drill, dan
-eksperimen, serta GitHub Copilot di VS Code untuk mengaudit kelengkapan README. Rinciannya per
+eksperimen, GitHub Copilot di VS Code untuk README, tes batas 50 kg, CI, dan status proyek, serta OpenAI Codex
+untuk tes batas berat order. Rinciannya per
 tanggal ada di `docs/AI_USAGE.md`. Anggota tetap bertanggung jawab menjelaskan, menguji ulang,
 dan mengubah hasilnya.
 
@@ -183,9 +182,14 @@ dan mengubah hasilnya.
 
 ## Lampiran (tidak dihitung dalam 6 halaman)
 
-- A. Link: Release v1.0.0 (run 49416943964), Promote (run 49417327105), kandidat v1.1.0 (run
-  49441307144), drill pipeline gagal (run 49441369416 dan 49441377103), Rollback (run 49442951294),
-  PR #1 dan PR #2.
+- A. Link: Release v1.0.0 (run 49416943964), Promote v1.0.0 (run 49417327105), Release v1.1.0
+  (run 49475833082), Promote v1.1.0 (run 49476194688), kandidat v1.1.0 (run 49441307144), drill
+  pipeline gagal (run 49441369416 dan 49441377103), Rollback (run 49442951294), PR #1, PR #2,
+  PR #4, dan PR #7.
 - B. Runbook: `docs/runbook/` (rilis, rollback, backup/restore, troubleshooting, skrip demo).
 - C. Data mentah: `results/kinerja/`, `results/drill/`, `results/riwayat/`.
 - D. Screenshot pendukung: `docs/laporan/img/` (dashboard saat gangguan dan setelah pulih).
+- E. Referensi image `ghcr.io/judikam/laundry-sdi-kelompok3`: v1.0.0
+  `sha256:e338d22bcd3dbe7d6737938c9146dac80c564381a089f2bfe747f1aa237232b1`, v1.1.0
+  `sha256:5280aea7a2d2e6c69d275eddee6dd00a31b1152d7631682d8a7c8d08ff827e39`.
+- F. Naskah rekaman cadangan: `docs/runbook/recording-script.md`.
