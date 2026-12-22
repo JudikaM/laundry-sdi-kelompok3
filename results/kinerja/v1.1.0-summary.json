@@ -1,0 +1,57 @@
+{
+  "label": "v1.1.0 (GROUP BY)",
+  "scenario": "summary",
+  "request": {
+    "method": "GET",
+    "path": "/api/summary",
+    "payload": null
+  },
+  "requests": 200,
+  "concurrency": 10,
+  "warmup": 10,
+  "started_at": "2026-12-15T01:58:18+00:00",
+  "duration_s": 0.938,
+  "throughput_rps": 213.18,
+  "status_counts": {
+    "200": 200
+  },
+  "errors": 0,
+  "error_rate": 0.0,
+  "latency_ms": {
+    "min": 23.52,
+    "mean": 46.19,
+    "p50": 45.18,
+    "p95": 64.31,
+    "p99": 78.09,
+    "max": 82.67
+  },
+  "resources": {
+    "samples": 1,
+    "cpu_samples_avg_pct": 51.32,
+    "cpu_samples_max_pct": 51.32,
+    "mem_avg_mib": 55.1,
+    "mem_max_mib": 59.2,
+    "idle_cpu_pct": 0.31,
+    "idle_mem_mib": 40.3,
+    "cpu_seconds": 2.722,
+    "cpu_avg_pct": 290.1,
+    "cpu_ms_per_request": 13.61,
+    "mem_after_mib": 59.2
+  },
+  "target": {
+    "base_url": "http://127.0.0.1:8082",
+    "service": "laundry-app",
+    "version": "1.1.0",
+    "commit": "e1a42e235c7a4bd84ede8b022124b9dcb5050657",
+    "build_time": "2026-12-15T01:48:15Z",
+    "image": "ghcr.io/judikam/laundry-sdi-kelompok3@sha256:2d2788a28f25c33c030dfb63db4c43c3b3e18c009d9d14f1cf61c05ceed3b32a",
+    "env": "drill",
+    "fault_mode": null,
+    "started_at": "2026-12-15T01:58:15+00:00"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 16,
+    "python": "3.13.14"
+  }
+}
