@@ -3,6 +3,20 @@
 Dokumen tugas meminta artefak yang belum diuji diberi label **rencana**, dan setiap klaim
 deployment, rollback, atau restore punya bukti sebelum dan sesudah.
 
+## Status terbaru (22 Desember 2026)
+
+- Rilis resmi v1.1.0 berjalan di staging dan production demo sejak 15 Desember 2026: PR #1
+  di-merge, tag `v1.1.0` (commit `8a653f7`),
+  [Release run 49475833082](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49475833082),
+  [Promote run 49476194688](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49476194688).
+  Keduanya menjalankan digest
+  `sha256:5280aea7a2d2e6c69d275eddee6dd00a31b1152d7631682d8a7c8d08ff827e39`; order #13 yang dibuat
+  sebelum rilis tetap ada.
+- PR #2 (bukti, runbook, laporan), PR #4 (penguatan CI), dan PR #7 (tes batas 50 kg) sudah di-merge.
+  Kode aplikasi di `main` tidak berubah sejak tag `v1.1.0`; tambahannya berupa tes, CI,
+  bukti pengujian, dan dokumen.
+- Tes di `main`: 70 lulus.
+
 ## Pipeline rilis v1.0.0 (sudah berjalan, 15 Desember 2026)
 
 Repositori publik: https://github.com/JudikaM/laundry-sdi-kelompok3
@@ -20,7 +34,7 @@ Repositori publik: https://github.com/JudikaM/laundry-sdi-kelompok3
 Uji coba pipeline sebelum tag: [run 49416337834](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49416337834)
 (workflow_dispatch dari `main`, image `sha-ced95ce`).
 
-## Kandidat v1.1.0 (PR #1, belum dirilis)
+## Kandidat v1.1.0 (PR #1, sebelum rilis resmi)
 
 [PR #1](https://github.com/JudikaM/laundry-sdi-kelompok3/pull/1) berisi filter status, ringkasan
 `GROUP BY`, dan index `(status, id)`; CI lulus. Kandidatnya dibangun pipeline dari branch
@@ -28,7 +42,7 @@ Uji coba pipeline sebelum tag: [run 49416337834](https://github.com/JudikaM/laun
 tes 16 s, build 71 s, deploy staging 51 s), menjadi image
 `sha256:2d2788a28f25c33c030dfb63db4c43c3b3e18c009d9d14f1cf61c05ceed3b32a` (commit `e1a42e2`).
 Image ini dipakai untuk eksperimen kinerja dan drill gangguan. Setelah drill, staging
-dikembalikan ke v1.0.0. Rilis resmi v1.1.0 sudah dilakukan saat demo (lihat bagian di bawah).
+dikembalikan ke v1.0.0. Rilis resmi v1.1.0 dilakukan sesudahnya (lihat status terbaru di atas).
 
 ## Eksperimen kinerja resmi (15 Desember 2026)
 
@@ -81,7 +95,7 @@ mengambil ulang GIL untuk setiap baris. Dengan 10 thread, setiap baris memicu pe
 |---|---|
 | Ambil semua baris + join (v1.0.0) | 13,6 detik |
 | Ambil semua baris tanpa join | 5,4 detik |
-| `GROUP BY status` (rencana v1.1.0) | 0,01 detik |
+| `GROUP BY status` (dipakai v1.1.0) | 0,01 detik |
 | v1.0.0 dengan 10 proses (bukan thread) | 0,13 detik |
 
 Temuan ini kemudian diuji ulang secara resmi dengan image dari pipeline (lihat bagian
@@ -91,12 +105,11 @@ eksperimen di atas).
 
 - Runbook rilis, rollback, backup/restore, troubleshooting, dan skrip demo: [runbook/](runbook/README.md).
   Prosedurnya memakai perintah yang sudah dijalankan di drill dan rilis v1.0.0.
-- Kerangka laporan: [laporan/kerangka-laporan.md](laporan/kerangka-laporan.md); draf laporan
-  (sekitar 5-6 halaman, sisa bagian [ISI]): [laporan/laporan.md](laporan/laporan.md).
-- Paulus (`Paulusfiral`) sudah menjadi collaborator repositori.
+- Laporan: [laporan/laporan.md](laporan/laporan.md), dengan dua screenshot dashboard di `laporan/img/`.
+- Naskah rekaman cadangan 5-7 menit: [runbook/recording-script.md](runbook/recording-script.md).
+- Paulus (`Paulusfiral`) sudah menjadi collaborator repositori. Repositori publik, jadi dosen bisa
+  membacanya tanpa undangan.
 
-## Rencana (belum diuji)
+## Rencana (belum ada buktinya di repositori)
 
-- (selesai) Rilis resmi v1.1.0 tanggal 15 Desember 2026: PR #1 di-merge, tag `v1.1.0` (commit `8a653f7`), [Release run 49475833082](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49475833082), [Promote run 49476194688](https://github.com/JudikaM/laundry-sdi-kelompok3/actions/runs/49476194688). Staging dan production menjalankan digest `sha256:5280aea7a2d2e6c69d275eddee6dd00a31b1152d7631682d8a7c8d08ff827e39`; order #13 yang dibuat sebelum rilis tetap ada.
-- Laporan final (isi bagian [ISI] di kerangka), screenshot dashboard, rekaman cadangan 5-7 menit.
-- Repositori sudah publik, jadi dosen tidak perlu diundang untuk membaca.
+- Rekaman cadangan 5-7 menit. Rekaman diambil anggota dari environment kelompok.
