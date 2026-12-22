@@ -6,12 +6,12 @@ Kelompok 3: Judika Marpaung (2314000021), Paulus Firal Ohoiwutun (2314000004)
 Repositori: https://github.com/JudikaM/laundry-sdi-kelompok3 (publik)
 Tag rilis: `v1.0.0` (commit `bbd0e4a`), `v1.1.0` (commit `8a653f7`) · Commit final: `8a653f7`
 
-> Draf. Bagian bertanda **[ISI]** dilengkapi anggota sebelum dikumpulkan. Semua angka berasal
-> dari bukti di repositori (folder `results/` dan link workflow).
+> Pemetaan berikut menghubungkan pekerjaan proyek dengan area Software Deployment and
+> Implementation. Kode CPMK tidak dicantumkan karena daftar CPMK resmi tidak tersedia.
 
 ---
 
-## 1. Ringkasan dan pemetaan RPS
+## 1. Ringkasan dan pemetaan area SDI
 
 Kelompok 3 membangun aplikasi web Pencatatan Laundry dengan dua entitas (`layanan` dari seed dan
 `orders`) dan tiga layar: Buat Order, Daftar Order, dan Ringkasan. Status order hanya boleh maju
@@ -21,13 +21,13 @@ membuktikan bahwa aplikasi dapat dibangun, dirilis, dipantau, dan dipulihkan sec
 berulang: pipeline GitHub Actions, image container dengan digest yang dipromosikan dari staging
 ke production demo, observability, empat drill gangguan, dan eksperimen kinerja.
 
-| Capaian RPS / CPMK | Bukti di proyek |
+| Area capaian yang ditunjukkan | Bukti di proyek |
 |---|---|
-| **[ISI: kode dan bunyi CPMK]** pipeline CI/CD | Workflow CI, Release, Promote, Rollback di `.github/workflows/`; run Release v1.0.0 |
-| **[ISI]** container dan pengelolaan environment | `Dockerfile` non-root, `compose.yaml`, tiga environment terpisah |
-| **[ISI]** monitoring dan observability | `/health`, `/ready`, `/version`, `/metrics`, dashboard, log JSON + span |
-| **[ISI]** keandalan dan pemulihan | Rollback image + konfigurasi, backup/restore, empat drill, postmortem |
-| **[ISI]** evaluasi kinerja dan biaya | Eksperimen v1.0.0 vs v1.1.0, laporan biaya |
+| Otomasi CI/CD | Workflow CI, Release, Promote, Rollback di `.github/workflows/`; run Release v1.0.0 dan v1.1.0 |
+| Container dan environment | `Dockerfile` non-root, `compose.yaml`, tiga environment terpisah |
+| Monitoring dan observability | `/health`, `/ready`, `/version`, `/metrics`, dashboard, log JSON + span |
+| Keandalan dan pemulihan | Rollback image + konfigurasi, backup/restore, empat drill, postmortem |
+| Evaluasi kinerja dan biaya | Eksperimen v1.0.0 vs v1.1.0 dan perhitungan biaya |
 
 ## 2. Arsitektur dan keputusan desain
 
@@ -171,7 +171,7 @@ dengan RAM 8 GB ke atas.
 | Anggota | Kontribusi | Bukti |
 |---|---|---|
 | Judika Marpaung | Aplikasi v1.0.0 dan tes; Dockerfile dan Compose; skrip operasional; workflow CI/Release/Promote/Rollback; pemasangan runner self-hosted; rilis dan promosi v1.0.0; persiapan v1.1.0; eksperimen kinerja dan empat drill; runbook; draf laporan | 19 commit; PR #1 (v1.1.0) dan PR #2 (bukti); tag `v1.0.0`; run Release 49416943964, Promote 49417327105, Rollback 49442951294 |
-| Paulus Firal Ohoiwutun | Audit kelengkapan README; panduan penyiapan pipeline dan runner GitHub; panduan backup, restore, dan benchmark; catatan penggunaan AI untuk pekerjaannya | Commit `1075edc` (README +57 baris, `docs/AI_USAGE.md`); **[ISI: review/merge PR #2 dan kontribusi lain setelah dikerjakan]** |
+| Paulus Firal Ohoiwutun | Audit kelengkapan README; panduan pipeline/runner dan backup/restore/benchmark; tes batas berat order hingga 50 kg; pembaruan status kesiapan proyek | Commit `1075edc`, PR #7 (tes 50 kg, merged), branch `paulus/status-rapikan` (`docs/status.md`); lihat riwayat commit GitHub |
 
 **Penggunaan AI.** Kelompok memakai Claude Code untuk membantu membuat kerangka aplikasi, tes,
 container, skrip operasional, workflow, dokumen, serta menjalankan pengujian, drill, dan
@@ -188,4 +188,7 @@ dan mengubah hasilnya.
   PR #1 dan PR #2.
 - B. Runbook: `docs/runbook/` (rilis, rollback, backup/restore, troubleshooting, skrip demo).
 - C. Data mentah: `results/kinerja/`, `results/drill/`, `results/riwayat/`.
-- D. Screenshot pendukung: `docs/laporan/img/` (dashboard saat gangguan dan setelah pulih).
+- D. Screenshot pendukung yang sudah tersedia: `docs/laporan/img/dashboard-alert.png` dan
+  `docs/laporan/img/dashboard-pulih.png` (dashboard saat gangguan dan setelah pulih).
+- E. Naskah rekaman 5-7 menit: `docs/runbook/recording-script.md`. File video **belum tersedia**;
+  anggota perlu merekam dari environment kelompok dan menautkan artefaknya sebelum pengumpulan.
